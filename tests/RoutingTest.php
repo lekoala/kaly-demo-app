@@ -54,6 +54,15 @@ final class RoutingTest extends IntegrationTestCase
         $urls->page(new Page('page-dot', '..', 'Dot', '', new DateTimeImmutable()));
     }
 
+    public function testCmsPagesAreReadOnly(): void
+    {
+        $response = $this->client->post('/about');
+
+        $response->assertStatus(405);
+        $this->assertStringContainsString('GET', $response->response()->getHeaderLine('Allow'));
+        $this->assertStringContainsString('HEAD', $response->response()->getHeaderLine('Allow'));
+    }
+
     public function testDeclaredRoutesAndTheClaim(): void
     {
         $this->assertStringContainsString('Documentation', $this->body('/docs'));

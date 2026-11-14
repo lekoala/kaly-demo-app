@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pages;
 
+use Kaly\Http\Exception\MethodNotAllowedException;
 use Kaly\Router\ResolverInterface;
 use Kaly\Router\Route;
 use Kaly\Router\RoutePath;
@@ -32,6 +33,13 @@ final readonly class PageResolver implements ResolverInterface
         $page = $this->pages->findByPath(implode('/', $segments));
         if ($page === null) {
             return null;
+        }
+
+        if (!in_array($request->method(), ['GET', 'HEAD'], true)) {
+            throw new MethodNotAllowedException(
+                ['GET', 'HEAD'],
+                "CMS page '{$page->path}' is read only",
+            );
         }
 
         return $request->route(
