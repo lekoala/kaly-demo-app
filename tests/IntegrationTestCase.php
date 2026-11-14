@@ -8,7 +8,6 @@ use App\Tests\Support\RecordingMailer;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
 use Kaly\Core\App;
-use Kaly\Core\ErrorHandler;
 use Kaly\Di\Definitions;
 use Kaly\Di\Injector;
 use Kaly\Tasks\Connection\DoctrineConnection;
@@ -58,7 +57,9 @@ abstract class IntegrationTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        ErrorHandler::restoreDefaults();
+        if (isset($this->app)) {
+            $this->app->shutdown();
+        }
         parent::tearDown();
     }
 

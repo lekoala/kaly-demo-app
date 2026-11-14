@@ -4,57 +4,59 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use Docs\Controller\DocsController;
-use Kaly\Ex;
-use Kaly\Router\Routes;
-use Kaly\Router\TableResolver;
+use Kaly\Core\App;
+use Kaly\Router\RouterInterface;
+use Nyholm\Psr7\ServerRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 
 /**
  * Declarations are checked when their table compiles, not at boot.
  *
- * The witness only compiles tables it reaches: these fixtures prove the
- * detection exists without claiming that an untouched table was validated.
+ * A fixture application holds one broken table per module: matching a url of
+ * a module compiles that table only. The witness only compiles tables it
+ * reaches: this proves the detection exists without claiming that an
+ * untouched table was validated.
  */
 final class TableCompilationTest extends TestCase
 {
-    public function testAnInvalidMiddlewareFailsWhenTheTableCompiles(): void
+    private ?App $app = null;
+
+    protected function tearDown(): void
     {
-        $resolver = new TableResolver(static function (Routes $routes): void {
-            $routes->get('/docs', [DocsController::class, 'index'])
-                ->name('index')
-                ->middleware(\stdClass::class);
-        }, label: 'Docs route table', moduleId: 'Docs');
-
-        $this->expectException(Ex::class);
-        $this->expectExceptionMessage('stdClass');
-
-        $resolver->collection();
+        $this->app?->shutdown();
     }
 
-    public function testAMissingActionFailsWhenTheTableCompiles(): void
+    /**
+     * @return iterable<string,array{string,string}>
+     */
+    public static function brokenTables(): iterable
     {
-        $resolver = new TableResolver(static function (Routes $routes): void {
-            $routes->get('/docs', [DocsController::class, 'noSuchAction'])
-                ->name('index');
-        }, label: 'Docs route table', moduleId: 'Docs');
-
-        $this->expectException(Ex::class);
-        $this->expectExceptionMessage('noSuchAction');
-
-        $resolver->collection();
+        yield 'invalid middleware' => ['/missing-middleware', 'stdClass'];
+        yield 'missing action' => ['/missing-action', 'noSuchAction'];
+        yield 'duplicate name' => ['/duplicate-name', "'index'"];
     }
 
-    public function testADuplicateNameFailsWhenTheTableCompiles(): void
+    #[DataProvider('brokenTables')]
+    public function testAnInvalidDeclarationFailsWhenItsTableCompiles(string $path, string $cause): void
     {
-        $resolver = new TableResolver(static function (Routes $routes): void {
-            $routes->get('/docs', [DocsController::class, 'index'])->name('index');
-            $routes->get('/help', [DocsController::class, 'failure'])->name('index');
-        }, label: 'Docs route table', moduleId: 'Docs');
+        $this->app = App::create(__DIR__ . '/Fixtures/broken-tables', loadEnv: false)->boot();
+        $router = $this->app->container()->get(RouterInterface::class);
 
-        $this->expectException(Ex::class);
-        $this->expectExceptionMessage('index');
+        try {
+            $router->match(new ServerRequest('GET', $path));
+        } catch (Throwable $e) {
+            $this->assertStringContainsString($cause, $e->getMessage());
+            return;
+        }
+        $this->fail("The broken table behind '{$path}' compiled");
+    }
 
-        $resolver->collection();
+    public function testBootDoesNotCompileTables(): void
+    {
+        $this->app = App::create(__DIR__ . '/Fixtures/broken-tables', loadEnv: false)->boot();
+
+        $this->assertTrue($this->app->isBooted());
     }
 }
