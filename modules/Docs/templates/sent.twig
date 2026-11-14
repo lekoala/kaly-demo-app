@@ -1,0 +1,9 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Message sent — Docs{% endblock %}
+
+{% block content %}
+    <h1>Message sent</h1>
+    <p>Your message is stored. An acknowledgement is queued; the worker sends it.</p>
+    <p><a href="{{ url('docs:index') }}">Back to the docs</a></p>
+{% endblock %}

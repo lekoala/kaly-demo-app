@@ -1,0 +1,50 @@
+{
+    "name": "lekoala/kaly-witness",
+    "description": "A small witness application for Kaly: two modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-tasks and a mailer",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*",
+        "doctrine/dbal": "^4.2",
+        "doctrine/migrations": "^3.9",
+        "lekoala/kaly": "^0.7",
+        "lekoala/kaly-tasks": "^0.6",
+        "nyholm/psr7": "^1.8",
+        "symfony/mailer": "^7.1",
+        "twig/twig": "^3.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "Docs\\": "modules/Docs/src/",
+            "Pages\\": "modules/Pages/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "serve": "php -S 127.0.0.1:8080 -t public public/router.php",
+        "test": [
+            "@phpunit",
+            "@phpstan"
+        ],
+        "phpunit": "@php -d zend.assertions=1 vendor/bin/phpunit",
+        "phpstan": "phpstan analyse --memory-limit=-1",
+        "migrate": "@php bin/migrate.php",
+        "db:reset": "@php bin/db-reset.php",
+        "worker": "@php bin/worker.php"
+    },
+    "prefer-stable": true
+}

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Docs\Contact;
+
+use App\Infrastructure\UnitOfWork;
+use DateTimeImmutable;
+use Docs\Task\SendContactAcknowledgement;
+use Kaly\Task\TaskDispatcher;
+
+/**
+ * Stores the message and enqueues its acknowledgement in one transaction.
+ *
+ * The dispatcher shares the application connection, so this is a
+ * transactional outbox: the task is durable with the commit and disappears
+ * with a rollback. Another dispatcher on a dedicated queue connection would
+ * not give that guarantee.
+ */
+final readonly class SubmitContactMessage
+{
+    public function __construct(
+        private ContactMessageRepository $messages,
+        private UnitOfWork $database,
+        private TaskDispatcher $tasks,
+    ) {
+    }
+
+    public function __invoke(ContactInput $input): string
+    {
+        $message = new ContactMessage(
+            id: bin2hex(random_bytes(16)),
+            name: $input->name,
+            email: $input->email,
+            message: $input->message,
+            createdAt: new DateTimeImmutable(),
+        );
+
+        $this->database->transactionally(function () use ($message): void {
+            $this->messages->add($message);
+
+            $this->tasks->dispatch(new SendContactAcknowledgement(
+                messageId: $message->id,
+                email: $message->email,
+                name: $message->name,
+            ));
+        });
+
+        return $message->id;
+    }
+}

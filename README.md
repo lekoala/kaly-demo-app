@@ -1,0 +1,194 @@
+# Kaly Witness
+
+A small application that proves Kaly can be used from the outside.
+
+It is intentionally not a demo of every feature and not a project generator: two
+modules, one dynamic CMS, one declared route table with a claim, PostgreSQL,
+Doctrine DBAL and Migrations, a durable task worker and a mailer. The goal is to
+reveal friction in real composition, not to exhibit the framework.
+
+This application is the 0.8 witness of the Kaly roadmap: it consumes
+**published** Kaly packages, and CI also runs it against a candidate commit of
+`lekoala/kaly`.
+
+## Stack
+
+- PHP 8.4, PostgreSQL 18
+- `lekoala/kaly` 0.7, `lekoala/kaly-tasks` 0.6
+- Doctrine DBAL 4 and Doctrine Migrations 3
+- Symfony Mailer, Twig, Nyholm PSR-7
+- PHPUnit 12, PHPStan
+
+## Modules
+
+```
+modules/
+  Pages/                    the CMS, mounted on /
+    config.php              composition root
+    src/PageResolver.php    ResolverInterface: pages stored in PostgreSQL
+    src/PageUrlGenerator.php application-owned url generation
+    templates/
+
+  Docs/                     a declared module, mounted on /docs
+    config.php              requires routes.php, declares services only
+    routes.php              all routing: table + claim /help
+    src/Controller/         docs, contact and help controllers
+    src/Contact/            input, message, repository, use case
+    src/Task/               the persistable acknowledgement task
+    templates/
+```
+
+`Pages` owns the root and has no convention routing: its only resolver is the
+database. `Docs` keeps all its routing in `routes.php`, as the optional
+convention asks, and owns `/help` through a claim: a claim is an island with its
+own table.
+
+The deliberate asymmetry is visible in code:
+
+- `PageResolver` answers whether a url exists, at runtime, without enumerating
+  pages;
+- `PageUrlGenerator` is an application service that produces those urls. The
+  router never generates them. `Docs` injects the generator where it links to a
+  CMS page.
+
+## Routes
+
+| Method | Path | Source |
+| --- | --- | --- |
+| GET | `/` | CMS row (`path = ''`) |
+| GET | `/about` | CMS row |
+| GET | `/field-notes/hello` | CMS row |
+| GET | `/field-notes/café` | CMS row, encoded segment |
+| GET | `/docs` | route table `docs:index` |
+| GET | `/docs/guides/{slug}` | route table `docs:guide` |
+| GET | `/docs/contact` | route table `docs:contact` |
+| POST | `/docs/contact` | route table `docs:contact.submit` |
+| GET | `/docs/contact/sent` | route table `docs:contact.sent` |
+| GET | `/docs/failure` | deliberate 500 for error-behaviour tests |
+| GET | `/help` | claim, route `docs:help` |
+
+## Quick start
+
+Requirements: PHP 8.4 with `pdo_pgsql`, Composer 2, Docker.
+
+```bash
+docker compose up -d postgres
+composer install
+composer db:reset -- --force     # schema, migrations and seed data
+composer serve                   # http://127.0.0.1:8080
+```
+
+`composer migrate` applies pending migrations without touching data.
+`composer db:reset -- --force` drops the public schema, re-runs the migrations
+and seeds the pages. It refuses to run without `--force`.
+
+Environment defaults live in `.env`; `.env.local` overrides them (and is
+ignored by Git). `DATABASE_URL` and `MAILER_DSN` are the two values to change
+for a real deployment.
+
+## Tasks and mail
+
+A contact submission is one transaction:
+
+1. `contact_messages` row;
+2. `contact.acknowledge` task, on the **same** DBAL connection used by the
+   application, therefore in the same transaction.
+
+That makes this composition a transactional outbox: a rollback removes both;
+a commit makes both durable. `kaly-tasks` documents this guarantee for a
+dispatcher on the application connection; the witness proves it with a test
+that makes the dispatcher fail and asserts the message was rolled back.
+
+The worker sends through `AcknowledgementSender`, the application service the
+task receives in `__invoke()`. Tests replace Symfony's `MailerInterface`, not
+the application service, so injection and the task invocation stay real.
+
+```bash
+composer worker
+WORKER_STOP_WHEN_EMPTY=1 composer worker   # drain the queue once
+```
+
+The worker runs with its own connection, as in the production script. Keep it
+under a supervisor (systemd, supervisord, a container restart policy); it
+recycles itself after `WORKER_*` limits. `deploy/kaly-witness-worker.service`
+is a systemd example.
+
+## Tests
+
+```bash
+docker compose up -d postgres
+composer test
+```
+
+The suite covers:
+
+- CMS resolution from PostgreSQL, accented path segments, application-owned
+  generation;
+- declared routes, the claim island, 404 and 405, canonical 307 redirects;
+- a failed request followed by a healthy one on the same booted application;
+- many sequential requests on one boot, and two interleaved requests with
+  Fibers on the same boot;
+- contact validation, transactional storage, real worker execution, retry after
+  a mail failure, and deduplication;
+- the schema and the seed.
+
+**Database reset strategy.** One migration run per PHPUnit process, then a
+truncate-and-seed before every test. Transaction rollback is deliberately not
+used: an HTTP request commits, the worker opens another connection, and a
+mailer or any external effect is outside the transaction. A rollback would
+only pretend to reset those.
+
+Route tables compile on first use, per module. The witness reaches every table
+it declares, but it does not claim that a table nobody reaches was validated:
+`TableCompilationTest` proves the detection itself on invalid declarations.
+
+The test database is `kaly_witness_test`. The bootstrap creates it if missing;
+Docker's init script also creates it on first start.
+
+## Migrations
+
+The schema is a real Doctrine migration in `migrations/`. The queue DDL is
+taken from `PostgresTaskStore::schema()`, so the migration cannot drift from
+the engine's own definition. `bin/migrate.php` runs the Doctrine Migrations API
+without a console bundle.
+
+## FrankenPHP
+
+The image boots PHP 8.4, installs `pdo_pgsql` and runs the application with two
+FrankenPHP workers:
+
+```bash
+docker compose --profile frankenphp up --build -d
+docker compose --profile frankenphp exec app php bin/migrate.php
+```
+
+On a fresh database, seed the pages once with
+`docker compose --profile frankenphp exec app php bin/db-reset.php --force`.
+
+The Caddyfile is `Caddyfile`; `public/worker.php` boots the application once and
+serves every request from the same instance. `public/index.php` is the classic
+entry point for PHP-FPM and the built-in server. The Dockerfile copies the
+Caddyfile to `/etc/frankenphp/Caddyfile` and the runtime starts two workers.
+
+Run migrations as a release step, before switching traffic. The web process
+and the task worker deploy together with the same `vendor/` tree; restart the
+worker after a deployment (its process is crash-only by design).
+
+## CI
+
+`.github/workflows/ci.yml` has two jobs:
+
+- **stable** installs the published `lekoala/kaly` matching `composer.json`;
+- **candidate** checks out `lekoala/kaly` at `master` (or a `workflow_dispatch`
+  ref), installs it as `dev-master`, then verifies the commit Composer
+  recorded in `composer.lock` (`source.reference`) against the checkout's SHA
+  with `bin/verify-installed-kaly.php`. The test suite then runs against that
+  exact commit.
+
+The verification is the point: `composer show` can display a version while a
+path/dist cache serves another tree. `source.reference` is what will be built.
+
+## Not included
+
+No CRUD, no admin panel, no Kaly console, no project generator. Those would
+turn the witness into a demo and hide the friction it exists to expose.

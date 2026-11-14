@@ -1,0 +1,20 @@
+[Unit]
+Description=Kaly witness contact acknowledgement worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/kaly-witness
+EnvironmentFile=/srv/kaly-witness/.env.local
+ExecStart=/usr/bin/php /srv/kaly-witness/bin/worker.php
+Restart=always
+RestartSec=2
+# crash-only by design: the worker exits after maxRuntime or on a store error
+KillSignal=SIGTERM
+TimeoutStopSec=300
+
+[Install]
+WantedBy=multi-user.target

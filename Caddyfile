@@ -1,0 +1,15 @@
+{
+	frankenphp
+	order php_server before file_server
+}
+
+:8080 {
+	root * /app/public
+	encode zstd gzip
+	php_server {
+		worker {
+			file /app/public/worker.php
+			num 2
+		}
+	}
+}

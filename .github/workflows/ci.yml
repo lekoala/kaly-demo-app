@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      kaly_ref:
+        description: Kaly branch, tag or commit to test
+        required: false
+        default: master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stable:
+    name: Stable Kaly
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: kaly_witness_test
+          POSTGRES_USER: kaly
+          POSTGRES_PASSWORD: kaly
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          ini-values: zend.assertions=1
+          extensions: pdo_pgsql, pcntl
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Composer validate
+        run: composer validate --strict --no-check-publish
+
+      - name: Tests
+        run: composer test
+
+  candidate:
+    name: Candidate Kaly commit
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: kaly_witness_test
+          POSTGRES_USER: kaly
+          POSTGRES_PASSWORD: kaly
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Checkout witness
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout candidate Kaly
+        uses: actions/checkout@v7
+        with:
+          repository: lekoala/kaly
+          ref: ${{ inputs.kaly_ref || 'master' }}
+          path: .candidate/kaly
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Record candidate commit
+        run: echo "KALY_SHA=$(git -C .candidate/kaly rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          ini-values: zend.assertions=1
+          extensions: pdo_pgsql, pcntl
+          coverage: none
+          tools: composer:v2
+
+      - name: Install the candidate
+        run: |
+          composer config repositories.kaly vcs "$PWD/.candidate/kaly"
+          composer require "lekoala/kaly:dev-master#${KALY_SHA}" --no-update --no-interaction
+          composer update lekoala/kaly --with-dependencies --no-interaction --no-progress
+
+      - name: Verify the installed commit
+        run: php bin/verify-installed-kaly.php "$KALY_SHA"
+
+      - name: Installed version
+        run: composer show lekoala/kaly
+
+      - name: Tests
+        run: composer test

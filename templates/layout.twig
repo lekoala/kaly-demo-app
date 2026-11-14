@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Kaly Witness{% endblock %}</title>
+    <style>
+        body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; color: #1c1c1c; }
+        nav { display: flex; gap: 1rem; border-bottom: 1px solid #ddd; padding-bottom: .75rem; margin-bottom: 2rem; }
+        nav a { color: #0645ad; text-decoration: none; }
+        h1 { line-height: 1.15; }
+        code { background: #f3f3f3; padding: .1rem .25rem; }
+        .muted { color: #666; font-size: .9rem; }
+        form { display: grid; gap: .75rem; max-width: 30rem; }
+        input, textarea, button { font: inherit; padding: .5rem; }
+        button { cursor: pointer; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+    <a href="{{ url('docs:index') }}">Docs</a>
+    <a href="{{ url('docs:help') }}">Help</a>
+</nav>
+<main>
+    {% block content %}{% endblock %}
+</main>
+<p class="muted">Kaly witness application — Pages resolves dynamic urls, Docs declares its routes.</p>
+</body>
+</html>

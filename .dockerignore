@@ -1,0 +1,11 @@
+vendor/
+.git/
+.candidate/
+.env.local
+var/
+.phpunit.cache/
+.phpunit.result.cache
+tests/
+phpunit.xml.dist
+phpstan.neon
+compose.yaml
