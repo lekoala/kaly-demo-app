@@ -9,6 +9,7 @@ use App\Notifications\SmsSender;
 use App\Tests\Support\RecordingCrmNotifier;
 use App\Tests\Support\RecordingMailer;
 use App\Tests\Support\RecordingSmsSender;
+use App\Tests\Support\RequestRecorder;
 use App\Tests\Support\SuspendingProbe;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
@@ -41,6 +42,7 @@ final readonly class Witness
         public RecordingCrmNotifier $crm,
         public Connection $connection,
         public SuspendingProbe $probe,
+        public RequestRecorder $requests,
         public TestDatabase $database,
     ) {}
 
@@ -51,6 +53,7 @@ final readonly class Witness
         $mailer = new RecordingMailer();
         $sms = new RecordingSmsSender();
         $crm = new RecordingCrmNotifier();
+        $requests = new RequestRecorder();
 
         /** @var App $app */
         $app = require dirname(__DIR__) . '/bootstrap.php';
@@ -60,11 +63,12 @@ final readonly class Witness
             $di->rebind(CrmNotifier::class, $crm);
         });
         $app->middleware()->routed($probe);
+        $app->middleware()->routed($requests);
 
         $app->boot();
         $connection = $app->container()->get(Connection::class);
 
-        return new self($app, TestClient::for($app), $mailer, $sms, $crm, $connection, $probe, $database);
+        return new self($app, TestClient::for($app), $mailer, $sms, $crm, $connection, $probe, $requests, $database);
     }
 
     public function shutdown(): void

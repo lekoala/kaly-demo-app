@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Api\Http\ApiErrorPolicy;
 use App\Forms\ActualTheme;
 use App\Infrastructure\Database;
 use App\Infrastructure\DatabaseConfig;
@@ -73,6 +74,11 @@ if (Env::getBool(App::ENV_DEBUG) && !function_exists('dd')) {
 }
 
 $app->configure(static function (Definitions $di) use ($app): void {
+    // API errors follow the API policy, not the client's Accept header. The
+    // middleware only rewrites the header and delegates, so the runner can
+    // rebind the request on the context before any routed parser throws.
+    $app->middleware()->incoming(new ApiErrorPolicy());
+
     // Observability is opt-in: without the corresponding environment values,
     // the application keeps a null logger, a no-op tracer and no profiler.
     $environment = Env::getBool(App::ENV_DEBUG) ? 'development' : 'production';

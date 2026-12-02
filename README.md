@@ -2,10 +2,11 @@
 
 A small application that proves Kaly can be used from the outside.
 
-It is intentionally not a demo of every feature and not a project generator: two
-modules, one dynamic CMS, one declared route table with a claim, PostgreSQL,
-Doctrine DBAL and Migrations, a durable task worker and a mailer. The goal is to
-reveal friction in real composition, not to exhibit the framework.
+It is intentionally not a demo of every feature and not a project generator: three
+modules, one dynamic CMS, one declared route table with a claim, one versioned
+JSON API, PostgreSQL, Doctrine DBAL and Migrations, a durable task worker and a
+mailer. The goal is to reveal friction in real composition, not to exhibit the
+framework.
 
 This application is the 0.8 reference implementation of the Kaly roadmap: it
 consumes **published** Kaly packages, and CI also runs it against a candidate
@@ -15,16 +16,17 @@ package: it is not published on Packagist and is meant to be cloned and run.
 ## Stack
 
 - PHP 8.4, PostgreSQL 18
-- `lekoala/kaly` 0.15.1, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
+- `lekoala/kaly` 0.16.0, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - `lekoala/kaly-forms` 0.2 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
+- OpenAPI 3.1 contract and `league/openapi-psr7-validator` 0.24 for contract tests
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
-- `lekoala/kaly-tests` 0.4, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.5, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly` 0.15.1, `kaly-mago` 0.3, `kaly-tests` 0.4 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
+`kaly` 0.16.0, `kaly-mago` 0.3, `kaly-tests` 0.5 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -43,6 +45,13 @@ modules/
     src/Contact/            input, form definition, message, repository, use case
     src/Task/               the persistable acknowledgement task
     templates/
+
+  Api/                      the machine surface, mounted on /api
+    config.php              JSON body parser and write policy
+    routes.php              /v1 group, contract and docs routes
+    openapi.yaml            OpenAPI 3.1 contract
+    src/V1/                 page and contact controllers
+    templates/              static API documentation
 ```
 
 `Pages` owns the root and resolves paths through the database. `Docs` declares
@@ -74,6 +83,28 @@ The deliberate asymmetry is visible in code:
 | GET | `/docs/contact/sent` | route table `docs:contact.sent` |
 | GET | `/docs/failure` | deliberate 500 for error-behaviour tests |
 | GET | `/help` | claim, route `docs:help` |
+| GET | `/api/v1/pages/{slug}` | route table `api:v1.page` |
+| POST | `/api/v1/contact` | route table `api:v1.contact` |
+| GET | `/api/openapi.yaml` | route table `api:openapi` |
+| GET | `/api/docs` | route table `api:docs` |
+
+## JSON API
+
+`modules/Api` exposes the CMS and the contact workflow as versioned JSON. It
+reuses `Pages\PageRepository`, `ContactInput` and `SubmitContactMessage`; it owns
+no second domain, mapping or validation pipeline.
+
+- `POST /api/v1/contact` is JSON-only, maps and validates through Kaly, and
+  answers `202` once the message and its task are committed.
+- Errors under `/api` are always RFC 9457 `application/problem+json`, including
+  router 404/405 without an `Accept` header.
+- `modules/Api/openapi.yaml` is an OpenAPI 3.1 contract; the test suite validates
+  real responses and requests against it with `league/openapi-psr7-validator`.
+- `/api/docs` is a static page, readable without JavaScript.
+
+The pipeline, the status policy, the contract choices and the kaly-tests
+findings are documented in [`docs/api.md`](docs/api.md). The endpoint is a
+demonstration surface: it has no authentication and no rate limiting.
 
 ## Quick start
 
@@ -183,6 +214,8 @@ The suite covers:
   a delivery failure, optional SMS and CRM notification, and deduplication;
 - the kaly-forms definition, re-rendered values and errors, mapping versus
   validation statuses, CSRF rejection, escaping and request isolation;
+- the JSON API, its 400/415/422/202 policy, router priority over body policy,
+  OpenAPI response and request conformance, and the static no-JS docs;
 - the schema and the seed.
 
 The suite is defined with `kaly-tests`: each `.test.php` file returns test
@@ -193,6 +226,11 @@ mailer. The `TestDatabase` resource is worker-scoped: the schema, migrations and
 seed run once per kaly-tests worker. Response checks use the optional
 `expectResponse()` surface from kaly-tests for exact status, header and body
 assertions.
+
+Current totals: **66 tests, 301 assertions**. The API suite alone is 28 tests
+and 98 assertions. It uses `check()` from kaly-tests 0.5 to integrate the
+external OpenAPI validator, and a worker-scoped `ApiContract` resource so the
+contract is compiled once per worker.
 
 **Database reset strategy.** One migration run per worker, then a
 truncate-and-seed before every test. Transaction rollback is deliberately not
@@ -210,32 +248,39 @@ environment explicitly (including `IGNORE_DOT_ENV=1`), so `.env.local` cannot
 change a test result. Docker's init script also creates the database on first
 start.
 
-**Selection.** `tests/selection.php` maps source paths to test directories:
+**Selection.** `tests/selection.php` declares the module root and the
+dependencies between modules:
 
 ```bash
 composer test:changed        # select from the working tree
 composer test:plan           # print the selection without running
 ```
 
-`modules/Pages` selects `tests/Pages` and `tests/Docs/Routing.test.php` because
-Docs uses `PageUrlGenerator`. `modules/Docs` selects `tests/Docs`. Changes under
-`src/`, `templates/` or `migrations/` intentionally force a full run: those
-paths cross module boundaries.
+`moduleRoot('modules')` and `module('Api', 'Docs', 'Pages')` /
+`module('Docs', 'Pages')` replace the per-directory maps. A change in `Pages`
+selects the CMS tests and its consumers, `Docs` and `Api`; a change in `Api`,
+including `openapi.yaml`, selects `tests/Api`. Changes under `src/`,
+`templates/` or `migrations/` intentionally force a full run: those paths cross
+module boundaries.
 
-`kaly-tests` 0.4 selects tests; it still does not cache successful runs. The
-0.4 line adds the opt-in portable validation evidence spike (`reusable()`,
+`kaly-tests` 0.5 selects tests; it still does not cache successful runs. The
+0.4 line added the opt-in portable validation evidence spike (`reusable()`,
 `--write-evidence`, `--reuse-from`), but no case here is marked reusable: every
 case boots the application and mutates PostgreSQL, while the database, mailer
 and worker effects are outside the evidence fingerprint. Reusing such a case
 would claim an equivalence the suite cannot prove.
 
 The composition uses one disposable test database, so the suite runs
-sequentially (`--workers=1`, the default). Per-worker databases or schemas are a
-separate step.
+sequentially (`--workers=1`, the default). A `--workers=2` probe against a
+dedicated database was run for `tests/Api`: both workers called
+`TestDatabase::prepare()` and one lost the `CREATE DATABASE` race (4 passed, 24
+errors). Worker scope shares immutable preparation, not external state.
+Per-worker databases or schemas derived from `WorkerContext` remain a separate
+step; the probe and the recipe are recorded in [`docs/api.md`](docs/api.md).
 
 **Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
 module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
-`Pages` and application infrastructure. `composer lint:kaly` runs the opt-in
+`Pages` and application infrastructure; `Api` may compose `Docs` and `Pages`. `composer lint:kaly` runs the opt-in
 `kaly/no-exit`, `kaly/no-implicit-clock-read`, `kaly/no-source-scan-test`,
 `kaly/prefer-list-helper` and `kaly/no-nested-array-pipeline` rules from
 `kaly-mago`. All of these checks run in `composer test`.

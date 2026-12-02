@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @kaly-template
+ * @var Kaly\Tpl\HtmlView $v
+ * @var callable(string, array<string,mixed>=): string $url
+ */
+
+$v->layout('layout');
+$v->title('API v1 — Kaly Demo App');
+?>
+<h1>API v1</h1>
+<p>
+    The application exposes the same CMS pages and contact workflow through a
+    machine interface. The API is an exposure surface: it composes
+    <code>Pages</code> and <code>Docs\Contact</code>, and owns no second domain,
+    mapping or validation pipeline.
+</p>
+
+<table>
+    <thead>
+    <tr>
+        <th scope="col">Method</th>
+        <th scope="col">Path</th>
+        <th scope="col">Success</th>
+        <th scope="col">Errors</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td><code>GET</code></td>
+        <td><code>/api/v1/pages/{slug}</code></td>
+        <td><code>200</code> JSON</td>
+        <td><code>404</code>, <code>405</code></td>
+    </tr>
+    <tr>
+        <td><code>POST</code></td>
+        <td><code>/api/v1/contact</code></td>
+        <td><code>202</code> JSON</td>
+        <td><code>400</code>, <code>415</code>, <code>422</code>, <code>405</code></td>
+    </tr>
+    <tr>
+        <td><code>GET</code></td>
+        <td><code>/api/openapi.yaml</code></td>
+        <td><code>200</code> YAML</td>
+        <td><code>404</code>, <code>405</code></td>
+    </tr>
+    <tr>
+        <td><code>GET</code></td>
+        <td><code>/api/docs</code></td>
+        <td><code>200</code> HTML</td>
+        <td><code>404</code>, <code>405</code></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Contact request</h2>
+<p>
+    The complete input is the JSON body. The query string is refused, so a
+    required field cannot arrive through the URL. A malformed or non-JSON body
+    is a <code>400</code> or <code>415</code>; values that are well formed and
+    still unacceptable are a <code>422</code>.
+</p>
+<pre><code>POST /api/v1/contact
+Content-Type: application/json
+
+{
+  "name": "Ada",
+  "email": "ada@example.test",
+  "message": "I would like to know more about this demo app."
+}</code></pre>
+
+<h2>Errors</h2>
+<p>
+    Every error under <code>/api</code> is an RFC 9457
+    <code>application/problem+json</code> document, including <code>404</code>
+    and <code>405</code> from the router. Mapping failures carry an
+    <code>errors</code> list with a stable <code>code</code>.
+</p>
+<pre><code>{
+  "type": "about:blank",
+  "title": "Unprocessable Content",
+  "status": 422,
+  "errors": [
+    {
+      "field": "email",
+      "code": "email",
+      "message": "This value must be a valid email address"
+    }
+  ]
+}</code></pre>
+
+<h2>Contract</h2>
+<p>
+    The source of truth is
+    <a href="<?= $v->url($url('api:openapi')) ?>"><code>/api/openapi.yaml</code></a>.
+    This page is a static reading of it and works without JavaScript.
+</p>
+
+<h2>Scope</h2>
+<ul>
+    <li>v1 exposes only single-segment CMS pages; nested paths stay on the HTML site.</li>
+    <li>The contact endpoint has no authentication and no rate limiting: it is a demonstration surface, not a production endpoint.</li>
+    <li>Versioning is a route group. A future <code>/v2</code> can expose another representation of the same use cases.</li>
+</ul>

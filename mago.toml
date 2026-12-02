@@ -37,6 +37,11 @@ permit = ["@self", "@layer:kaly-foundations", "Pages\\**", "App\\**"]
 reason = "Docs may use the CMS generator and shared application infrastructure."
 
 [[guard.perimeter.rules]]
+namespace = "Api\\"
+permit = ["@self", "@layer:kaly-foundations", "Docs\\**", "Pages\\**"]
+reason = "The API is an exposure surface that composes the Docs contact workflow and the Pages CMS."
+
+[[guard.perimeter.rules]]
 namespace = "App\\"
 permit = ["@all"]
 reason = "Application infrastructure is the composition layer."

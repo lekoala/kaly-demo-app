@@ -1,0 +1,186 @@
+openapi: 3.1.0
+info:
+  title: Kaly Demo App API
+  version: 1.0.0
+  description: |
+    The machine surface of the demo application. It composes the same CMS pages
+    and contact workflow as the HTML interface; it does not own a second domain.
+
+    All errors are RFC 9457 Problem Details documents, whatever the client sends
+    in its Accept header.
+servers:
+  - url: /
+tags:
+  - name: Pages
+    description: Published CMS pages.
+  - name: Contact
+    description: Store a message and queue its acknowledgement.
+  - name: Contract
+    description: The OpenAPI document and its static HTML companion.
+
+paths:
+  /api/v1/pages/{slug}:
+    get:
+      tags: [Pages]
+      operationId: getPage
+      summary: Read a published page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: The page path when it is a single segment.
+          schema:
+            type: string
+            pattern: '^[a-z0-9-]+$'
+      responses:
+        '200':
+          description: The stored page, with its HTML body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /api/v1/contact:
+    post:
+      tags: [Contact]
+      operationId: submitContact
+      summary: Submit a contact message
+      description: |
+        The message is stored and its acknowledgement task is queued in the same
+        transaction. The response is 202 because delivery happens in the worker.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+      responses:
+        '202':
+          description: The message is stored and the acknowledgement is queued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptedMessage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+
+  /api/openapi.yaml:
+    get:
+      tags: [Contract]
+      operationId: getOpenApiDocument
+      summary: Read the OpenAPI contract
+      responses:
+        '200':
+          description: The versioned contract served by this application.
+          content:
+            application/yaml:
+              schema:
+                type: string
+
+  /api/docs:
+    get:
+      tags: [Contract]
+      operationId: getApiDocs
+      summary: Read the API documentation
+      responses:
+        '200':
+          description: A static HTML reference, readable without JavaScript.
+          content:
+            text/html:
+              schema:
+                type: string
+
+components:
+  schemas:
+    Page:
+      type: object
+      required: [slug, title, body, updatedAt]
+      properties:
+        slug:
+          type: string
+          description: The CMS path, always a single segment in v1.
+        title:
+          type: string
+        body:
+          type: string
+          description: The stored HTML document.
+        updatedAt:
+          type: string
+          format: date-time
+
+    ContactInput:
+      type: object
+      required: [name, email, message]
+      description: |
+        Kaly maps JSON scalars to the declared types. A numeric name is accepted
+        and becomes a string; the schema describes the intended shape.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        phone:
+          type: [string, 'null']
+          maxLength: 32
+          pattern: '^\+?[0-9 .-]{6,32}$'
+
+    AcceptedMessage:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [accepted]
+
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          description: A URI identifying the problem type.
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 100
+          maximum: 599
+        detail:
+          type: string
+        errors:
+          type: array
+          description: Field-level errors, with null field for global errors.
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field:
+                type: [string, 'null']
+              code:
+                type: string
+              message:
+                type: string
+
+  responses:
+    Problem:
+      description: A Problem Details document.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

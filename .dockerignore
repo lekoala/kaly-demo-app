@@ -2,6 +2,7 @@ vendor/
 .git/
 .candidate/
 .env.local
+private/
 var/
 .kaly-tests/
 tests/

@@ -224,6 +224,11 @@ valid submission stores and queues.
 The business, transactional and Buggregator suites are unchanged apart from the
 CSRF token now sent with each contact POST.
 
+`ContactInput` and `SubmitContactMessage` are also exposed by `modules/Api`:
+the JSON controller uses automatic mapping, while this form keeps the explicit
+`mapResult()` path needed to re-render values and errors. That second interface
+is documented in [`docs/api.md`](api.md).
+
 ## Out of scope
 
 `sco-pe` and any HTML-over-fetch layer are deliberately not part of this change.

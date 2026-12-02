@@ -1,6 +1,6 @@
 {
     "name": "lekoala/kaly-demo-app",
-    "description": "Reference application for Kaly: modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-forms, kaly-tasks, kaly-tpl, kaly-tests and kaly-mago",
+    "description": "Reference application for Kaly: modules, HTML and JSON interfaces, OpenAPI, PostgreSQL, Doctrine DBAL and Migrations, kaly-forms, kaly-tasks, kaly-tpl, kaly-tests and kaly-mago",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -9,7 +9,7 @@
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.2",
         "doctrine/migrations": "^3.9",
-        "lekoala/kaly": "^0.15",
+        "lekoala/kaly": "^0.16",
         "lekoala/kaly-di": "^0.6",
         "lekoala/kaly-forms": "^0.2",
         "lekoala/kaly-tasks": "^0.8",
@@ -24,12 +24,14 @@
     "require-dev": {
         "buggregator/trap": "1.25.0",
         "carthage-software/mago": "^1.62",
+        "league/openapi-psr7-validator": "^0.24",
         "lekoala/kaly-mago": "^0.3",
-        "lekoala/kaly-tests": "^0.4",
+        "lekoala/kaly-tests": "^0.5",
         "symfony/var-dumper": "^7.4"
     },
     "autoload": {
         "psr-4": {
+            "Api\\": "modules/Api/src/",
             "App\\": "src/",
             "Docs\\": "modules/Docs/src/",
             "Pages\\": "modules/Pages/src/"
@@ -63,9 +65,11 @@
         "worker": "@php bin/worker.php"
     },
     "prefer-stable": true,
-    "repositories": [{
-        "name": "kaly-mago",
-        "type": "vcs",
-        "url": "https://github.com/lekoala/kaly-mago.git"
-    }]
+    "repositories": [
+        {
+            "name": "kaly-mago",
+            "type": "vcs",
+            "url": "https://github.com/lekoala/kaly-mago.git"
+        }
+    ]
 }
