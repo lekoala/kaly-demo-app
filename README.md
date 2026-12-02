@@ -174,11 +174,15 @@ composer test:changed        # select from the working tree
 composer test:plan           # print the selection without running
 ```
 
-`modules/Pages` selects `tests/Pages` and `tests/Docs` because Docs uses
-`PageUrlGenerator`. `modules/Docs` selects `tests/Docs`. Changes under `src/`,
-`templates/` or `migrations/` intentionally force a full run: those paths cross
-module boundaries. kaly-tests 0.3 selects tests; it does not cache successful
-runs. Durable validation remains a separate experiment.
+`modules/Pages` selects `tests/Pages` and `tests/Docs/Routing.test.php` because
+Docs uses `PageUrlGenerator`. `modules/Docs` selects `tests/Docs`. Changes under
+`src/`, `templates/` or `migrations/` intentionally force a full run: those
+paths cross module boundaries. kaly-tests 0.3 selects tests; it does not cache
+successful runs. Durable validation remains a separate experiment.
+
+The composition uses one disposable test database, so the suite runs
+sequentially (`--workers=1`, the default). Per-worker databases or schemas are a
+separate step.
 
 **Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
 module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
