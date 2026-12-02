@@ -9,8 +9,9 @@
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.2",
         "doctrine/migrations": "^3.9",
-        "lekoala/kaly": "^0.7",
-        "lekoala/kaly-tasks": "^0.6",
+        "lekoala/kaly": "^0.14",
+        "lekoala/kaly-di": "^0.6",
+        "lekoala/kaly-tasks": "^0.8",
         "nyholm/psr7": "^1.8",
         "symfony/mailer": "^7.1",
         "twig/twig": "^3.0"

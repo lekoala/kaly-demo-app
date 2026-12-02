@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-if (!in_array('--force', $argv, true)) {
+if (!in_array('--force', $_SERVER['argv'] ?? [], true)) {
     fwrite(STDERR, "This destroys the public schema. Pass --force to continue.\n");
     exit(1);
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Infrastructure\Database;
+use App\Infrastructure\DatabaseConfig;
 use App\Infrastructure\Fixtures;
 use App\Infrastructure\Migrations;
 use Doctrine\DBAL\Connection;
@@ -59,7 +60,7 @@ final class TestDatabase
 
     public static function dsn(): string
     {
-        return Env::getString('DATABASE_URL', Database::DEFAULT_DSN);
+        return Env::getString('DATABASE_URL', DatabaseConfig::DEFAULT_URL);
     }
 
     private static function createDatabaseIfMissing(string $dsn): void

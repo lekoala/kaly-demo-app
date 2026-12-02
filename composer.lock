@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ebe4de828bc7985aa765d412514ffad1",
+    "content-hash": "e6d149152e74b3d60f74ea955bb9b3ec",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -498,23 +498,23 @@
         },
         {
             "name": "lekoala/kaly",
-            "version": "0.7.0",
+            "version": "0.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "a502bedd63c21f561bb91c73dcd9dc42baf87cb5"
+                "reference": "5f76d666ba35912330562c99c4cf404083b13610"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/a502bedd63c21f561bb91c73dcd9dc42baf87cb5",
-                "reference": "a502bedd63c21f561bb91c73dcd9dc42baf87cb5",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/5f76d666ba35912330562c99c4cf404083b13610",
+                "reference": "5f76d666ba35912330562c99c4cf404083b13610",
                 "shasum": ""
             },
             "require": {
                 "ext-fileinfo": "*",
                 "ext-mbstring": "*",
-                "lekoala/kaly-contracts": "^1.0",
-                "lekoala/kaly-di": "^0.4",
+                "lekoala/kaly-contracts": "^1.2",
+                "lekoala/kaly-di": "^0.6",
                 "php": "^8.3",
                 "psr/clock": "^1.0",
                 "psr/container": "^1.1.2|^2.0.2",
@@ -525,12 +525,16 @@
                 "psr/log": "^1.0 || ^2.0 || ^3.0",
                 "symfony/polyfill-php84": "^1.30"
             },
+            "conflict": {
+                "latte/latte": "<3.1",
+                "lekoala/kaly-tpl": "<0.4"
+            },
             "require-dev": {
-                "carthage-software/mago": "^1.55",
+                "carthage-software/mago": "1.61.0",
                 "composer/ca-bundle": "^1.5",
                 "infection/infection": "^0.35.8",
-                "latte/latte": "^3.0",
-                "lekoala/kaly-tpl": "^0.3",
+                "latte/latte": "^3.1",
+                "lekoala/kaly-tpl": "^0.6",
                 "nyholm/psr7": "^1.8",
                 "nyholm/psr7-server": "^1.1",
                 "phpstan/phpstan": "^2.3",
@@ -541,12 +545,11 @@
             },
             "suggest": {
                 "bakame/tokei": "Local times, durations and circular time intervals",
-                "brick/date-time": "First-class local dates, times and date-time value objects",
                 "ext-intl": "Better slug transliteration in Kaly\\Util\\Str::slug",
                 "kriswallsmith/buzz": "Small PSR-18 HTTP client, through the http-client recipe",
-                "latte/latte": "Recommended template language, through Kaly\\View\\Adapter\\LatteRenderer",
+                "latte/latte": "Recommended template language, through Kaly\\View\\Adapter\\LatteRenderer (requires ^3.1)",
                 "lekoala/kaly-forms": "Server-rendered HTML forms with progressive enhancement, through the kaly-forms recipe",
-                "lekoala/kaly-tpl": "Lightweight native PHP templates, through Kaly\\View\\Adapter\\KalyTplRenderer",
+                "lekoala/kaly-tpl": "Lightweight native PHP templates, through Kaly\\View\\Adapter\\KalyTplRenderer (^0.6 for civil date and money formatting)",
                 "nesbot/carbon": "Rich DateTime-compatible date and time manipulation",
                 "nyholm/psr7": "Recommended PSR-7 implementation for your application",
                 "spomky-labs/otphp": "TOTP/HOTP second-factor authentication",
@@ -585,29 +588,29 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly/issues",
-                "source": "https://github.com/lekoala/kaly/tree/0.7.0"
+                "source": "https://github.com/lekoala/kaly/tree/0.14.0"
             },
-            "time": "2026-11-14T15:49:59+00:00"
+            "time": "2026-11-30T07:38:57+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
-            "version": "1.0.0",
+            "version": "1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-contracts.git",
-                "reference": "57c14a5e1fc615555cacbf5eb5a2d15ed5b5d7fe"
+                "reference": "2ae81bc563a667806b238629fa09788deea926e8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-contracts/zipball/57c14a5e1fc615555cacbf5eb5a2d15ed5b5d7fe",
-                "reference": "57c14a5e1fc615555cacbf5eb5a2d15ed5b5d7fe",
+                "url": "https://api.github.com/repos/lekoala/kaly-contracts/zipball/2ae81bc563a667806b238629fa09788deea926e8",
+                "reference": "2ae81bc563a667806b238629fa09788deea926e8",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.3"
             },
             "conflict": {
-                "lekoala/kaly": "<0.7"
+                "lekoala/kaly": "<0.9"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.3"
@@ -615,7 +618,10 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Kaly\\Task\\": "src/"
+                    "Kaly\\Task\\": "src/Task/",
+                    "Kaly\\Time\\": "src/Time/",
+                    "Kaly\\View\\": "src/View/",
+                    "Kaly\\Money\\": "src/Money/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -628,38 +634,46 @@
                     "email": "thomas@lekoala.be"
                 }
             ],
-            "description": "Stable interfaces shared by Kaly and its packages: task dispatching",
+            "description": "Small, framework-independent PHP contracts for common concepts not covered by native types or existing PSR standards",
             "keywords": [
                 "Tasks",
                 "contracts",
-                "kaly"
+                "interoperability",
+                "kaly",
+                "money",
+                "time",
+                "view"
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-contracts/issues",
-                "source": "https://github.com/lekoala/kaly-contracts/tree/1.0.0"
+                "source": "https://github.com/lekoala/kaly-contracts/tree/1.2.0"
             },
-            "time": "2026-11-14T15:08:32+00:00"
+            "time": "2026-11-29T08:03:01+00:00"
         },
         {
             "name": "lekoala/kaly-di",
-            "version": "0.4.1",
+            "version": "0.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-di.git",
-                "reference": "d18008ec0423d2c5b9b3f551fb5db79c96cfeb48"
+                "reference": "c998fd396d76b202943e28ffbb614f7b2ffa4310"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/d18008ec0423d2c5b9b3f551fb5db79c96cfeb48",
-                "reference": "d18008ec0423d2c5b9b3f551fb5db79c96cfeb48",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/c998fd396d76b202943e28ffbb614f7b2ffa4310",
+                "reference": "c998fd396d76b202943e28ffbb614f7b2ffa4310",
                 "shasum": ""
             },
             "require": {
+                "ext-filter": "*",
                 "php": "^8.3",
                 "psr/container": "^1.1.2|^2.0.2"
             },
+            "provide": {
+                "psr/container-implementation": "1.0.0"
+            },
             "require-dev": {
-                "carthage-software/mago": "1.48.1",
+                "carthage-software/mago": "1.60.2",
                 "infection/infection": "^0.35.8",
                 "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^12.5"
@@ -690,22 +704,22 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-di/issues",
-                "source": "https://github.com/lekoala/kaly-di/tree/0.4.1"
+                "source": "https://github.com/lekoala/kaly-di/tree/0.6.1"
             },
-            "time": "2026-10-26T08:13:46+00:00"
+            "time": "2026-11-28T17:44:26+00:00"
         },
         {
             "name": "lekoala/kaly-tasks",
-            "version": "0.6.0",
+            "version": "0.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tasks.git",
-                "reference": "395dd872d60a5b425cca521d547729b0da231fd1"
+                "reference": "7cca27040e06d1e8b439b39338b3ef5d1d636a0b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tasks/zipball/395dd872d60a5b425cca521d547729b0da231fd1",
-                "reference": "395dd872d60a5b425cca521d547729b0da231fd1",
+                "url": "https://api.github.com/repos/lekoala/kaly-tasks/zipball/7cca27040e06d1e8b439b39338b3ef5d1d636a0b",
+                "reference": "7cca27040e06d1e8b439b39338b3ef5d1d636a0b",
                 "shasum": ""
             },
             "require": {
@@ -760,9 +774,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tasks/issues",
-                "source": "https://github.com/lekoala/kaly-tasks/tree/0.6.0"
+                "source": "https://github.com/lekoala/kaly-tasks/tree/0.8.0"
             },
-            "time": "2026-11-14T15:52:05+00:00"
+            "time": "2026-11-19T09:16:20+00:00"
         },
         {
             "name": "nyholm/psr7",
