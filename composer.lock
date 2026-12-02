@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a6f125d063886d3991fd4b7e9ace2f36",
+    "content-hash": "b9a329bf29b0c4d62fd81f42d9adf178",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -2955,7 +2955,7 @@
         },
         {
             "name": "lekoala/kaly-mago",
-            "version": "dev-main",
+            "version": "0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-mago.git",
@@ -2974,7 +2974,6 @@
             "suggest": {
                 "lekoala/kaly-di": "Analyzes explicit kaly-di bindings through the built-in DiPlugin."
             },
-            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
@@ -3001,7 +3000,7 @@
             ],
             "description": "Opinionated static analysis and lint rules for PHP applications, with first-class Kaly support",
             "support": {
-                "source": "https://github.com/lekoala/kaly-mago/tree/main",
+                "source": "https://github.com/lekoala/kaly-mago/tree/0.2.0",
                 "issues": "https://github.com/lekoala/kaly-mago/issues"
             },
             "time": "2026-12-02T04:51:56+00:00"
@@ -3138,9 +3137,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "lekoala/kaly-mago": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
