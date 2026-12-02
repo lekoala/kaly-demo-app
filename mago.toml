@@ -11,7 +11,6 @@ extensions = ["php", "phtml"]
 [analyzer]
 minimum-fail-level = "error"
 
-
 [guard]
 mode = "perimeter"
 
