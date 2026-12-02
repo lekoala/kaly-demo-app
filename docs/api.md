@@ -333,6 +333,21 @@ but would have to be maintained by hand.
 `--filter='contact validation error'` selects a single contract case; `--plan`
 prints the same inventory without acquiring resources.
 
+## Verification
+
+- `composer test`: 66 tests, 301 assertions (Mago analysis, Guard, Kaly lint and
+  the full kaly-tests suite).
+- `composer test:buggregator`: 2 tests, 88 assertions.
+- Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json
+  without `Accept`, `POST` on a GET route 405 + `Allow`, contact 202, form body
+  415, query string 400, `/api/docs` without `<script>`, `/api/openapi.yaml`
+  3.1.
+- Docker `prod`: same statuses with `APP_DEBUG=false` and no debug trace; the
+  image contains `modules/Api/openapi.yaml`, Kaly 0.16.0 and
+  `JsonBodyParser`, and excludes `league/openapi-psr7-validator`, `tests/` and
+  `private/`.
+- CI: Stable Kaly, Candidate Kaly and Buggregator integration are green.
+
 ## Updating the contract
 
 1. Change the controller and `openapi.yaml` in the same commit.
