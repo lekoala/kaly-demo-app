@@ -1,5 +1,5 @@
 {
-    "name": "lekoala/kaly-witness",
+    "name": "lekoala/kaly-demo-app",
     "description": "A small witness application for Kaly: two modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-tasks and a mailer",
     "type": "project",
     "license": "MIT",
