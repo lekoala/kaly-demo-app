@@ -18,7 +18,7 @@
     },
     "require-dev": {
         "carthage-software/mago": "^1.62",
-        "phpunit/phpunit": "^12"
+        "lekoala/kaly-tests": "^0.3"
     },
     "autoload": {
         "psr-4": {
@@ -39,9 +39,11 @@
         "serve": "php -S 127.0.0.1:8080 -t public public/router.php",
         "test": [
             "@analyse",
-            "@phpunit"
+            "@test:suite"
         ],
-        "phpunit": "@php -d zend.assertions=1 vendor/bin/phpunit",
+        "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php",
+        "test:changed": "kaly-tests --bootstrap=tests/bootstrap.php --changed",
+        "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan",
         "analyse": "mago analyze",
         "migrate": "@php bin/migrate.php",
         "db:reset": "@php bin/db-reset.php",

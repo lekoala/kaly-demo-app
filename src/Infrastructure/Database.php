@@ -41,7 +41,7 @@ final class Database
     /**
      * The same server, another database: used to create the test database.
      *
-     * @return array<string,mixed>
+     * @return array{driver: 'pdo_pgsql', dbname: string, host?: string, port?: int, user?: string, password?: string}
      */
     public static function administrativeParameters(string $dsn): array
     {

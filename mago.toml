@@ -3,7 +3,7 @@ version = "1.62"
 php-version = "8.4"
 
 [source]
-paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public"]
+paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public", "tests"]
 includes = ["vendor"]
 excludes = ["var", "temp", ".kaly-tests"]
 extensions = ["php"]

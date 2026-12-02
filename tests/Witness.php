@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Tests\Support\RecordingMailer;
+use App\Tests\Support\SuspendingProbe;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
 use Kaly\Core\App;
@@ -16,7 +17,6 @@ use Kaly\Tasks\TaskRegistry;
 use Kaly\Tasks\Worker;
 use Kaly\Tasks\WorkerOptions;
 use Kaly\Test\TestClient;
-use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\MailerInterface;
 
@@ -27,52 +27,52 @@ use Symfony\Component\Mailer\MailerInterface;
  * replaced, so container bindings, routing, persistence and the task worker
  * are exercised as in production.
  */
-abstract class IntegrationTestCase extends TestCase
+final readonly class Witness
 {
-    protected App $app;
+    public function __construct(
+        public App $app,
+        public TestClient $client,
+        public RecordingMailer $mailer,
+        public Connection $connection,
+        public SuspendingProbe $probe,
+        public TestDatabase $database,
+    ) {
+    }
 
-    protected TestClient $client;
-
-    protected RecordingMailer $mailer;
-
-    protected function setUp(): void
+    public static function boot(TestDatabase $database, SuspendingProbe $probe): self
     {
-        parent::setUp();
+        $database->reset();
 
-        TestDatabase::reset();
-
-        $this->mailer = new RecordingMailer();
+        $mailer = new RecordingMailer();
 
         /** @var App $app */
         $app = require dirname(__DIR__) . '/bootstrap.php';
-        $app->configure(function (Definitions $di): void {
-            $di->rebind(MailerInterface::class, $this->mailer);
+        $app->configure(static function (Definitions $di) use ($mailer): void {
+            $di->rebind(MailerInterface::class, $mailer);
         });
+        $app->middleware()->routed($probe);
 
-        $this->configureApp($app);
+        $app->boot();
+        $connection = $app->container()->get(Connection::class);
 
-        $this->app = $app->boot();
-        $this->client = TestClient::for($this->app);
+        return new self(
+            $app,
+            TestClient::for($app),
+            $mailer,
+            $connection,
+            $probe,
+            $database,
+        );
     }
 
-    protected function tearDown(): void
+    public function shutdown(): void
     {
-        if (isset($this->app)) {
-            $this->app->shutdown();
-        }
-        parent::tearDown();
+        $this->app->shutdown();
     }
 
-    /**
-     * A hook for tests that must register middleware before boot.
-     */
-    protected function configureApp(App $app): void
+    public function body(string $path, string $method = 'GET'): string
     {
-    }
-
-    protected function connection(): Connection
-    {
-        return $this->app->container()->get(Connection::class);
+        return (string) $this->client->request($method, $path)->response()->getBody();
     }
 
     /**
@@ -82,14 +82,15 @@ abstract class IntegrationTestCase extends TestCase
      * observable, but it owns a separate connection exactly like the
      * production script.
      */
-    protected function runWorker(): int
+    public function runWorker(): int
     {
-        $connection = TestDatabase::newConnection();
+        $connection = $this->database->newConnection();
+        $injector = $this->app->container()->get(Injector::class);
 
         $worker = new Worker(
             new PostgresTaskStore(new DoctrineConnection($connection)),
             $this->app->container()->get(TaskRegistry::class),
-            $this->app->container()->get(Injector::class)->invoke(...),
+            static fn(callable $task): mixed => $injector->invoke($task),
             new NullLogger(),
         );
 
@@ -104,10 +105,5 @@ abstract class IntegrationTestCase extends TestCase
         $connection->close();
 
         return $processed;
-    }
-
-    protected function body(string $path, string $method = 'GET'): string
-    {
-        return (string) $this->client->request($method, $path)->response()->getBody();
     }
 }

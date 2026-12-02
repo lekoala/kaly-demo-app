@@ -3,9 +3,7 @@ vendor/
 .candidate/
 .env.local
 var/
-.phpunit.cache/
-.phpunit.result.cache
+.kaly-tests/
 tests/
-phpunit.xml.dist
-phpstan.neon
+mago.toml
 compose.yaml

@@ -46,8 +46,12 @@ final class RecordingMailer implements MailerInterface
 
     public function last(): RawMessage
     {
-        return $this->messages[array_key_last($this->messages)]
-            ?? throw new \LogicException('No message was sent');
+        $key = array_key_last($this->messages);
+        if ($key === null) {
+            throw new \LogicException('No message was sent');
+        }
+
+        return $this->messages[$key];
     }
 
     public function reset(): void

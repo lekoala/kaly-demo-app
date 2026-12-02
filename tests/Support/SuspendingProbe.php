@@ -18,12 +18,12 @@ use Psr\Http\Server\RequestHandlerInterface;
 final class SuspendingProbe implements MiddlewareInterface
 {
     /**
-     * @var array<string,string>
+     * @var array<string,int>
      */
     public array $before = [];
 
     /**
-     * @var array<string,string>
+     * @var array<string,int>
      */
     public array $after = [];
 
@@ -35,11 +35,11 @@ final class SuspendingProbe implements MiddlewareInterface
         }
 
         $context = HttpContext::from($request);
-        $this->before[$label] = spl_object_hash($context);
+        $this->before[$label] = spl_object_id($context);
 
         Fiber::suspend();
 
-        $this->after[$label] = spl_object_hash(HttpContext::from($request));
+        $this->after[$label] = spl_object_id(HttpContext::from($request));
 
         return $handler->handle($request);
     }

@@ -13,22 +13,25 @@ use Doctrine\DBAL\DriverManager;
 use Kaly\Util\Env;
 
 /**
- * The disposable test database.
+ * The disposable test database, prepared once per kaly-tests worker.
  *
- * `prepare()` runs once per PHPUnit process: it creates the database if
- * needed, drops and recreates the public schema, runs the migrations and
- * seeds content. Each test then truncates and seeds again.
+ * `prepare()` creates the database if needed, drops and recreates the public
+ * schema, runs the migrations and seeds content. Each test then truncates and
+ * seeds again through `reset()`.
  *
  * This is deliberately not a transaction rollback: an HTTP request commits,
  * the task worker opens its own connection, and a mailer or any external
  * effect is outside the transaction. Resetting rows is the only reset that
  * covers what the witness actually exercises.
  */
-final class TestDatabase
+final readonly class TestDatabase
 {
-    private static ?Connection $connection = null;
+    private function __construct(
+        private Connection $connection,
+    ) {
+    }
 
-    public static function prepare(): void
+    public static function prepare(): self
     {
         $dsn = self::dsn();
         self::createDatabaseIfMissing($dsn);
@@ -38,24 +41,18 @@ final class TestDatabase
         Migrations::migrate($connection);
         Fixtures::seed($connection);
 
-        self::$connection = $connection;
+        return new self($connection);
     }
 
-    public static function connection(): Connection
-    {
-        return self::$connection ??= Database::connect(self::dsn());
-    }
-
-    public static function newConnection(): Connection
+    public function newConnection(): Connection
     {
         return Database::connect(self::dsn());
     }
 
-    public static function reset(): void
+    public function reset(): void
     {
-        $connection = self::connection();
-        Fixtures::truncate($connection);
-        Fixtures::seed($connection);
+        Fixtures::truncate($this->connection);
+        Fixtures::seed($this->connection);
     }
 
     public static function dsn(): string
@@ -66,7 +63,7 @@ final class TestDatabase
     private static function createDatabaseIfMissing(string $dsn): void
     {
         $parameters = Database::parameters($dsn);
-        $name = (string) ($parameters['dbname'] ?? '');
+        $name = $parameters['dbname'] ?? '';
         if (preg_match('/^[A-Za-z0-9_]+$/', $name) !== 1) {
             throw new \RuntimeException("The test database name '{$name}' is not a plain identifier");
         }
