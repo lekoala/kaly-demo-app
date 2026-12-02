@@ -32,18 +32,17 @@ modules/
     templates/
 
   Docs/                     a declared module, mounted on /docs
-    config.php              requires routes.php, declares services only
-    routes.php              all routing: table + claim /help
+    config.php              route table, /help claim and repository convention
     src/Controller/         docs, contact and help controllers
     src/Contact/            input, message, repository, use case
     src/Task/               the persistable acknowledgement task
     templates/
 ```
 
-`Pages` owns the root and has no convention routing: its only resolver is the
-database. `Docs` keeps all its routing in `routes.php`, as the optional
-convention asks, and owns `/help` through a claim: a claim is an island with its
-own table.
+`Pages` owns the root and resolves paths through the database. `Docs` declares
+its route table in `config.php` and gives the `/help` claim its own table.
+Each module uses `bindConvention()` to resolve its repository interfaces to
+their `Dbal` implementations.
 
 The deliberate asymmetry is visible in code:
 

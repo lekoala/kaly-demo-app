@@ -2,19 +2,32 @@
 
 declare(strict_types=1);
 
-use Docs\Contact\ContactMessageRepository;
-use Docs\Contact\DbalContactMessageRepository;
-use Docs\Guide\GuideRepository;
+use Docs\Controller\ContactController;
+use Docs\Controller\DocsController;
+use Docs\Controller\HelpController;
 use Kaly\Core\Module;
 use Kaly\Di\Definitions;
+use Kaly\Router\Routes;
 
-// The routing of this module lives in routes.php (a table and a claim):
-// config.php requires it explicitly and only declares services.
 return static function (Module $module, Definitions $di): void {
-    /** @var Closure(Module): void $routes */
-    $routes = require __DIR__ . '/routes.php';
-    $routes($module);
+    $module->mount('docs');
 
-    $di->set(GuideRepository::class, new GuideRepository());
-    $di->bind(ContactMessageRepository::class, DbalContactMessageRepository::class);
+    $module->routes(static function (Routes $routes): void {
+        $routes->get('/', [DocsController::class, 'index'])->name('index');
+        $routes->get('/guides/{slug}', [DocsController::class, 'guide'])
+            ->name('guide')
+            ->where('slug', '[a-z0-9-]+');
+
+        $routes->get('/contact', [ContactController::class, 'form'])->name('contact');
+        $routes->post('/contact', [ContactController::class, 'submitAction'])->name('contact.submit');
+        $routes->get('/contact/sent', [ContactController::class, 'sent'])->name('contact.sent');
+
+        $routes->get('/failure', [DocsController::class, 'failure'])->name('failure');
+    });
+
+    $module->claim('/help', static function (Routes $routes): void {
+        $routes->get('/', [HelpController::class, 'index'])->name('help');
+    });
+
+    $di->bindConvention('Docs\\Contact\\{name}Repository', 'Docs\\Contact\\Dbal{name}Repository');
 };

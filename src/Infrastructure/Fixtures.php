@@ -28,7 +28,7 @@ final class Fixtures
                 'id' => 'page-about',
                 'path' => 'about',
                 'title' => 'About this witness',
-                'body' => '<p>Two modules share one application: <strong>Pages</strong> resolves dynamic content, <strong>Docs</strong> declares its routes in <code>routes.php</code> and claims <code>/help</code>.</p>',
+                'body' => '<p>Two modules share one application: <strong>Pages</strong> resolves dynamic content, <strong>Docs</strong> declares its routes in <code>config.php</code> and claims <code>/help</code>.</p>',
             ],
             [
                 'id' => 'page-hello',
