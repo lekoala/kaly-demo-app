@@ -17,9 +17,9 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 - `lekoala/kaly` 0.14, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
-- `lekoala/kaly-tests` 0.3, `lekoala/kaly-mago` (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.3, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 
-`kaly-mago` is consumed from the released `0.2` line for this integration.
+`kaly-mago` is consumed from the released `0.3` line for this integration.
 
 ## Modules
 

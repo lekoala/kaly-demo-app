@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b9a329bf29b0c4d62fd81f42d9adf178",
+    "content-hash": "1f533c427b964c1ad9c26161d7612be7",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -2955,16 +2955,16 @@
         },
         {
             "name": "lekoala/kaly-mago",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-mago.git",
-                "reference": "a72bb1e7c87841901604a40d15d8db28243ecdb4"
+                "reference": "256144c11deaccbcff5c2c644827b7b39af58bac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/a72bb1e7c87841901604a40d15d8db28243ecdb4",
-                "reference": "a72bb1e7c87841901604a40d15d8db28243ecdb4",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/256144c11deaccbcff5c2c644827b7b39af58bac",
+                "reference": "256144c11deaccbcff5c2c644827b7b39af58bac",
                 "shasum": ""
             },
             "require": {
@@ -3000,10 +3000,10 @@
             ],
             "description": "Opinionated static analysis and lint rules for PHP applications, with first-class Kaly support",
             "support": {
-                "source": "https://github.com/lekoala/kaly-mago/tree/0.2.0",
+                "source": "https://github.com/lekoala/kaly-mago/tree/0.3.0",
                 "issues": "https://github.com/lekoala/kaly-mago/issues"
             },
-            "time": "2026-12-02T04:51:56+00:00"
+            "time": "2026-12-02T07:35:26+00:00"
         },
         {
             "name": "lekoala/kaly-tests",
