@@ -1,6 +1,6 @@
 {
     "name": "lekoala/kaly-demo-app",
-    "description": "A small witness application for Kaly: two modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-tasks and a mailer",
+    "description": "Reference application for Kaly: modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-tasks, kaly-tpl, kaly-tests and kaly-mago",
     "type": "project",
     "license": "MIT",
     "require": {

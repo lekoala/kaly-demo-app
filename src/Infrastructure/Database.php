@@ -17,7 +17,7 @@ use Doctrine\DBAL\Tools\DsnParser;
  */
 final class Database
 {
-    public const DEFAULT_DSN = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_witness';
+    public const DEFAULT_DSN = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_demo_app';
 
     public static function connect(string $dsn): Connection
     {

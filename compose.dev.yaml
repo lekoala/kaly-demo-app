@@ -6,19 +6,19 @@
 # development destination, not an application dependency.
 
 x-observability-env: &observability-env
-  BUGGREGATOR_PROJECT: kaly-witness
+  BUGGREGATOR_PROJECT: kaly-demo-app
   APP_DEBUG: "true"
-  SENTRY_DSN: http://sentry@buggregator:8000/kaly-witness
+  SENTRY_DSN: http://sentry@buggregator:8000/kaly-demo-app
   SENTRY_TRACES_SAMPLE_RATE: "1.0"
   MONOLOG_SOCKET_URL: tcp://buggregator:9913
   VAR_DUMPER_FORMAT: server
   VAR_DUMPER_SERVER: buggregator:9912
-  MAILER_DSN: smtp://kaly-witness:any@buggregator:1025
-  SMS_ENDPOINT: http://buggregator:8000/sms/twilio/kaly-witness
+  MAILER_DSN: smtp://kaly-demo-app:any@buggregator:1025
+  SMS_ENDPOINT: http://buggregator:8000/sms/twilio/kaly-demo-app
   SMS_FROM: "+10000000000"
   CRM_ENDPOINT: http://buggregator:8000/mock/crm/events
-  CRM_PROJECT: kaly-witness
-  PROFILER_ENDPOINT: http://profiler:kaly-witness@buggregator:8000/api/profiler/store
+  CRM_PROJECT: kaly-demo-app
+  PROFILER_ENDPOINT: http://profiler:kaly-demo-app@buggregator:8000/api/profiler/store
   PROFILER_CLOCK: wall
   PROFILER_SAMPLE_RATE: "1.0"
 
@@ -36,6 +36,26 @@ services:
     volumes:
       - ./buggregator.yaml:/buggregator.yaml:ro
 
+  # One-shot release step: both the application and the worker start only
+  # after the schema is up to date. Re-running `up` is safe, migrations are
+  # idempotent.
+  migrate:
+    build:
+      context: .
+      target: dev
+    command: ["php", "bin/migrate.php"]
+    restart: "no"
+    environment:
+      APP_DEBUG: "true"
+      APP_TIMEZONE: UTC
+      APP_SECRET: change-me
+      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_demo_app
+      MAILER_DSN: null://default
+      MAILER_FROM: no-reply@example.test
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   app:
     profiles: []
     build:
@@ -45,13 +65,15 @@ services:
       <<: *observability-env
       APP_TIMEZONE: UTC
       APP_SECRET: change-me
-      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_witness
+      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_demo_app
       MAILER_FROM: no-reply@example.test
     depends_on:
       postgres:
         condition: service_healthy
       buggregator:
         condition: service_started
+      migrate:
+        condition: service_completed_successfully
 
   worker:
     build:
@@ -62,7 +84,7 @@ services:
       <<: *observability-env
       APP_TIMEZONE: UTC
       APP_SECRET: change-me
-      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_witness
+      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_demo_app
       MAILER_FROM: no-reply@example.test
       WORKER_QUEUES: contact
       WORKER_IDLE_SLEEP_MS: "200"
@@ -73,3 +95,5 @@ services:
         condition: service_healthy
       buggregator:
         condition: service_started
+      migrate:
+        condition: service_completed_successfully

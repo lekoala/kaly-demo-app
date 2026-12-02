@@ -32,8 +32,10 @@ use Kaly\Di\Definitions;
 use Kaly\Task\ScheduledTaskDispatcher;
 use Kaly\Task\TaskDispatcher;
 use Kaly\Tasks\Connection\DoctrineConnection;
+use Kaly\Tasks\Connection\TransactionalConnection;
 use Kaly\Tasks\DatabaseTaskDispatcher;
 use Kaly\Tasks\Store\PostgresTaskStore;
+use Kaly\Tasks\Store\TaskStore;
 use Kaly\Tasks\TaskRegistry;
 use Kaly\Tpl\ViewEngine;
 use Kaly\Util\Env;
@@ -58,8 +60,10 @@ use Symfony\Component\Mailer\Transport;
  */
 $app = App::default(__DIR__);
 
-if (Env::getBool(App::ENV_DEBUG)) {
-    // Opt-in debug helpers; VarDumper sends them to VAR_DUMPER_SERVER.
+if (Env::getBool(App::ENV_DEBUG) && !function_exists('dd')) {
+    // Opt-in debug helpers. When symfony/var-dumper is installed, its
+    // autoloaded dump()/dd() already own those names; loading Kaly's helpers
+    // on top would be a real, loud collision.
     require_once __DIR__ . '/vendor/lekoala/kaly/src/Debug/functions.php';
 }
 
@@ -67,6 +71,9 @@ $app->configure(static function (Definitions $di) use ($app): void {
     // Observability is opt-in: without the corresponding environment values,
     // the application keeps a null logger, a no-op tracer and no profiler.
     $environment = Env::getBool(App::ENV_DEBUG) ? 'development' : 'production';
+    if (Env::getBool('HTTP_CLIENT_INSECURE') && $environment !== 'development') {
+        throw new LogicException('HTTP_CLIENT_INSECURE is only allowed when APP_DEBUG is enabled.');
+    }
     $sentryDsn = (string) Env::get('SENTRY_DSN', '');
     if ($sentryDsn !== '') {
         \Sentry\init([
@@ -131,12 +138,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
         return Database::connect($config->url);
     });
 
-    $di->set(UnitOfWork::class, static function (ContainerInterface $c): UnitOfWork {
-        /** @var Connection $connection */
-        $connection = $c->get(Connection::class);
-
-        return new DbalUnitOfWork($connection);
-    });
+    $di->bind(UnitOfWork::class, DbalUnitOfWork::class);
 
     $di->set(MailerInterface::class, static function (ContainerInterface $c): MailerInterface {
         /** @var MailerConfig $config */
@@ -168,64 +170,20 @@ $app->configure(static function (Definitions $di) use ($app): void {
         return new Psr18Client(HttpClient::create($options), $responses, $streams);
     });
 
-    $di->set(AcknowledgementSender::class, static function (ContainerInterface $c): AcknowledgementSender {
-        /** @var MailerInterface $mailer */
-        $mailer = $c->get(MailerInterface::class);
-        /** @var MailerConfig $config */
-        $config = $c->get(MailerConfig::class);
-        /** @var Tracer $tracer */
-        $tracer = $c->get(Tracer::class);
-        /** @var LoggerInterface $logger */
-        $logger = $c->get(LoggerInterface::class);
+    // Concrete services are autowired from the definitions above. Only the
+    // conditional adapters keep a binding, because the disabled variant and
+    // the HTTP variant expose the same port.
+    $di->bind(
+        SmsSender::class,
+        Env::getString('SMS_ENDPOINT', '') === '' ? NullSmsSender::class : HttpSmsSender::class,
+    );
+    $di->bind(
+        CrmNotifier::class,
+        Env::getString('CRM_ENDPOINT', '') === '' ? NullCrmNotifier::class : HttpCrmNotifier::class,
+    );
 
-        return new AcknowledgementSender($mailer, $config, $tracer, $logger);
-    });
-
-    $di->set(SmsSender::class, static function (ContainerInterface $c): SmsSender {
-        /** @var SmsConfig $config */
-        $config = $c->get(SmsConfig::class);
-        /** @var LoggerInterface $logger */
-        $logger = $c->get(LoggerInterface::class);
-        if (!$config->enabled()) {
-            return new NullSmsSender($logger);
-        }
-
-        /** @var ClientInterface $client */
-        $client = $c->get(ClientInterface::class);
-        /** @var RequestFactoryInterface $requests */
-        $requests = $c->get(RequestFactoryInterface::class);
-        /** @var StreamFactoryInterface $streams */
-        $streams = $c->get(StreamFactoryInterface::class);
-        /** @var Tracer $tracer */
-        $tracer = $c->get(Tracer::class);
-
-        return new HttpSmsSender($client, $requests, $streams, $config, $tracer, $logger);
-    });
-
-    $di->set(CrmNotifier::class, static function (ContainerInterface $c): CrmNotifier {
-        /** @var CrmConfig $config */
-        $config = $c->get(CrmConfig::class);
-        /** @var LoggerInterface $logger */
-        $logger = $c->get(LoggerInterface::class);
-        if (!$config->enabled()) {
-            return new NullCrmNotifier($logger);
-        }
-
-        /** @var ClientInterface $client */
-        $client = $c->get(ClientInterface::class);
-        /** @var RequestFactoryInterface $requests */
-        $requests = $c->get(RequestFactoryInterface::class);
-        /** @var StreamFactoryInterface $streams */
-        $streams = $c->get(StreamFactoryInterface::class);
-        /** @var Tracer $tracer */
-        $tracer = $c->get(Tracer::class);
-
-        return new HttpCrmNotifier($client, $requests, $streams, $config, $tracer, $logger);
-    });
-
-    $di->set(RendererInterface::class, static function (): RendererInterface {
-        return new KalyTplRenderer(new ViewEngine(__DIR__ . '/templates'));
-    });
+    $di->set(ViewEngine::class, new ViewEngine(__DIR__ . '/templates'));
+    $di->bind(RendererInterface::class, KalyTplRenderer::class);
 
     $di->set(TaskRegistry::class, static fn(): TaskRegistry => new TaskRegistry()->register(
         'contact.acknowledge',
@@ -234,21 +192,9 @@ $app->configure(static function (Definitions $di) use ($app): void {
         deduplicateBy: 'messageId',
     ));
 
-    $di->set(PostgresTaskStore::class, static function (ContainerInterface $c): PostgresTaskStore {
-        /** @var Connection $connection */
-        $connection = $c->get(Connection::class);
-
-        return new PostgresTaskStore(new DoctrineConnection($connection));
-    });
-
-    $di->set(ScheduledTaskDispatcher::class, static function (ContainerInterface $c): ScheduledTaskDispatcher {
-        /** @var PostgresTaskStore $store */
-        $store = $c->get(PostgresTaskStore::class);
-        /** @var TaskRegistry $registry */
-        $registry = $c->get(TaskRegistry::class);
-
-        return new DatabaseTaskDispatcher($store, $registry);
-    });
+    $di->bind(TransactionalConnection::class, DoctrineConnection::class);
+    $di->bind(TaskStore::class, PostgresTaskStore::class);
+    $di->bind(ScheduledTaskDispatcher::class, DatabaseTaskDispatcher::class);
 
     // One engine serves both contracts. Applications that only submit keep
     // depending on the minimal TaskDispatcher.

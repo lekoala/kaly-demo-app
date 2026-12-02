@@ -8,7 +8,7 @@ namespace Docs\Guide;
  * The static guides of the documentation module.
  *
  * Only CMS pages come from the database; a guide is deliberately plain code,
- * so the witness shows both a code-owned and a data-owned route source.
+ * so the demo shows both a code-owned and a data-owned route source.
  */
 final class GuideRepository
 {

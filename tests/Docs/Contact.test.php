@@ -23,7 +23,7 @@ return [
             'form' => [
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
-                'message' => 'I would like to know more about this witness.',
+                'message' => 'I would like to know more about this demo app.',
             ],
         ])->response();
 

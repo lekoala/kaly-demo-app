@@ -38,7 +38,7 @@ return [
         expect($responseA->getStatusCode())->toBe(200);
         expect($responseB->getStatusCode())->toBe(200);
         expect((string) $responseA->getBody())->toContain('Documentation');
-        expect((string) $responseB->getBody())->toContain('About this witness');
+        expect((string) $responseB->getBody())->toContain('About this demo app');
 
         expect($witness->probe->before)->toHaveKey('A');
         expect($witness->probe->before)->toHaveKey('B');

@@ -48,6 +48,6 @@ final class DocsController extends AbstractController
     {
         // Deliberately reachable only from the error-behaviour test: a failed
         // request must not poison the next one on the same booted application.
-        throw new RuntimeException('The witness failure route was called');
+        throw new RuntimeException('The demo failure route was called');
     }
 }

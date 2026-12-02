@@ -7,10 +7,10 @@ modules, one dynamic CMS, one declared route table with a claim, PostgreSQL,
 Doctrine DBAL and Migrations, a durable task worker and a mailer. The goal is to
 reveal friction in real composition, not to exhibit the framework.
 
-This application is the 0.8 witness of the Kaly roadmap: it consumes
-**published** Kaly packages, and CI also runs it against a candidate commit of
-`lekoala/kaly`. It is an application repository, not a Composer package: it is
-not published on Packagist and is meant to be cloned and run.
+This application is the 0.8 reference implementation of the Kaly roadmap: it
+consumes **published** Kaly packages, and CI also runs it against a candidate
+commit of `lekoala/kaly`. It is an application repository, not a Composer
+package: it is not published on Packagist and is meant to be cloned and run.
 
 ## Stack
 
@@ -35,7 +35,7 @@ modules/
     templates/
 
   Docs/                     a declared module, mounted on /docs
-    config.php              loads routes.php and declares the repository convention
+    config.php              declares the repository convention
     routes.php              route table and /help claim
     src/Controller/         docs, contact and help controllers
     src/Contact/            input, message, repository, use case
@@ -44,9 +44,10 @@ modules/
 ```
 
 `Pages` owns the root and resolves paths through the database. `Docs` declares
-its route table and `/help` claim in `routes.php`, loaded from `config.php`.
-Each module uses `bindConvention()` to resolve its repository interfaces to
-their `Dbal` implementations.
+its route table and `/help` claim in `routes.php`. Kaly discovers that file next
+to `config.php` and runs it after the module configuration, so neither file
+needs a manual inclusion. Each module uses `bindConvention()` to resolve its
+repository interfaces to their `Dbal` implementations.
 
 The deliberate asymmetry is visible in code:
 
@@ -113,7 +114,7 @@ A contact submission is one transaction:
 
 That makes this composition a transactional outbox: a rollback removes both;
 a commit makes both durable. `kaly-tasks` documents this guarantee for a
-dispatcher on the application connection; the witness proves it with a test
+dispatcher on the application connection; the demo app proves it with a test
 that makes the dispatcher fail and asserts the message was rolled back.
 
 The worker sends through `AcknowledgementSender`, the application service the
@@ -127,7 +128,7 @@ WORKER_STOP_WHEN_EMPTY=1 composer worker   # drain the queue once
 
 The worker runs with its own connection, as in the production script. Keep it
 under a supervisor (systemd, supervisord, a container restart policy); it
-recycles itself after `WORKER_*` limits. `deploy/kaly-witness-worker.service`
+recycles itself after `WORKER_*` limits. `deploy/kaly-demo-app-worker.service`
 is a systemd example.
 
 ## Tests
@@ -150,12 +151,13 @@ The suite covers:
 - the schema and the seed.
 
 The suite is defined with `kaly-tests`: each `.test.php` file returns test
-definitions, and `tests/resources.php` composes the environment. `Witness` boots
-the real application once per case, resets the database, and exposes the
-in-process `TestClient`, the real container and the recording mailer. The
-`TestDatabase` resource is worker-scoped: the schema, migrations and seed run
-once per kaly-tests worker. Response checks use the optional `expectResponse()`
-surface from kaly-tests for exact status, header and body assertions.
+definitions, and `tests/resources.php` composes the environment. The `Witness`
+test harness boots the real application once per case, resets the database, and
+exposes the in-process `TestClient`, the real container and the recording
+mailer. The `TestDatabase` resource is worker-scoped: the schema, migrations and
+seed run once per kaly-tests worker. Response checks use the optional
+`expectResponse()` surface from kaly-tests for exact status, header and body
+assertions.
 
 **Database reset strategy.** One migration run per worker, then a
 truncate-and-seed before every test. Transaction rollback is deliberately not
@@ -163,12 +165,12 @@ used: an HTTP request commits, the worker opens another connection, and a
 mailer or any external effect is outside the transaction. A rollback would
 only pretend to reset those.
 
-Route tables compile on first use, per module. The witness reaches every table
+Route tables compile on first use, per module. The demo app reaches every table
 it declares, but it does not claim that a table nobody reaches was validated:
 `tests/Application/TableCompilation.test.php` proves the detection itself on
 invalid declarations.
 
-The test database is `kaly_witness_test`. `tests/bootstrap.php` sets the
+The test database is `kaly_demo_app_test`. `tests/bootstrap.php` sets the
 environment explicitly (including `IGNORE_DOT_ENV=1`), so `.env.local` cannot
 change a test result. Docker's init script also creates the database on first
 start.
@@ -211,13 +213,19 @@ keeping the written array shapes and callable signatures.
 
 ## Observability
 
-The witness doubles as a reference application for a realistic development
+The demo app doubles as a reference application for a realistic development
 stack. `compose.dev.yaml` starts Buggregator next to PostgreSQL, the
-application and the worker:
+application and the worker. A one-shot `migrate` service runs the migrations,
+and both the application and the worker wait for it to complete successfully:
 
 ```bash
 docker compose -f compose.yaml -f compose.dev.yaml up -d
-docker compose -f compose.yaml -f compose.dev.yaml run --rm app php bin/migrate.php
+```
+
+On a fresh database, seed the CMS pages once:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml run --rm app php bin/db-reset.php --force
 ```
 
 The contact form is the vertical scenario: HTTP trace, structured logs,
@@ -284,4 +292,5 @@ path/dist cache serves another tree. `source.reference` is what will be built.
 ## Not included
 
 No CRUD, no admin panel, no Kaly console, no project generator. Those would
-turn the witness into a demo and hide the friction it exists to expose.
+turn the reference application into a feature tour and hide the friction it
+exists to expose.

@@ -10,7 +10,7 @@ use Kaly\Tasks\Connection\DoctrineConnection;
 use Kaly\Tasks\Store\PostgresTaskStore;
 
 /**
- * The witness schema: CMS pages, contact messages and the kaly-tasks queue.
+ * The demo schema: CMS pages, contact messages and the kaly-tasks queue.
  *
  * The queue DDL comes from PostgresTaskStore::schema(), so the migration
  * cannot drift from the engine's own definition.

@@ -1,5 +1,5 @@
 [Unit]
-Description=Kaly witness contact acknowledgement worker
+Description=Kaly demo app contact acknowledgement worker
 After=network-online.target postgresql.service
 Wants=network-online.target
 
@@ -7,9 +7,9 @@ Wants=network-online.target
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/srv/kaly-witness
-EnvironmentFile=/srv/kaly-witness/.env.local
-ExecStart=/usr/bin/php /srv/kaly-witness/bin/worker.php
+WorkingDirectory=/srv/kaly-demo-app
+EnvironmentFile=/srv/kaly-demo-app/.env.local
+ExecStart=/usr/bin/php /srv/kaly-demo-app/bin/worker.php
 Restart=always
 RestartSec=2
 # crash-only by design: the worker exits after maxRuntime or on a store error

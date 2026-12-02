@@ -1,6 +1,6 @@
 # Buggregator: a full-stack development scenario
 
-Buggregator is the development companion of this witness. The application
+Buggregator is the development companion of this demo app. The application
 itself only speaks standard protocols; Buggregator is never a production
 dependency and no Kaly package knows about it.
 
@@ -8,8 +8,15 @@ dependency and no Kaly package knows about it.
 
 ```bash
 docker compose -f compose.yaml -f compose.dev.yaml up -d
-docker compose -f compose.yaml -f compose.dev.yaml run --rm app php bin/migrate.php
 ```
+
+The overlay declares a one-shot `migrate` service. The application and the
+worker both wait for `service_completed_successfully`, so the worker never
+starts on an outdated schema. Running `up` again re-applies the idempotent
+migrations before the long-running services are recreated.
+
+On a fresh database, seed the CMS pages once with
+`docker compose -f compose.yaml -f compose.dev.yaml run --rm app php bin/db-reset.php --force`.
 
 The Buggregator UI is on <http://127.0.0.1:18000>. The host ports are mapped to
 avoid the defaults:
@@ -22,12 +29,14 @@ avoid the defaults:
 | HTTP proxy | 18080 | 8080 |
 | VarDumper | 19912 | 9912 |
 
-`buggregator.yaml` declares the `kaly-witness` project and the CRM mock
+`buggregator.yaml` declares the `kaly-demo-app` project and the CRM mock
 scenarios. The application containers receive the matching environment from
 `compose.dev.yaml`.
 
-`APP_DEBUG=true` also loads Kaly's opt-in `d()`/`dd()` helpers; Symfony
-VarDumper sends their output to `VAR_DUMPER_SERVER` instead of the response.
+`APP_DEBUG=true` enables the debug dumpers: Symfony VarDumper provides
+`dump()`/`dd()` when the development dependencies are installed, and Kaly's
+`d()`/`dd()` helpers load when VarDumper is absent. In both cases VarDumper
+sends the output to `VAR_DUMPER_SERVER` instead of the response.
 
 ## The vertical scenario
 
@@ -61,7 +70,9 @@ Logs carry `extra.trace_id`, emails carry `X-Trace-Id`, and outgoing HTTP
 requests carry `sentry-trace`.
 
 Buggregator links what it can; a profile is associated through its tags, not
-through a hidden global context.
+through a hidden global context. A profile carries the HTTP `request_id` and
+the active `trace_id`; the correlation id itself stays in the task, logs, mail,
+SMS and CRM payloads.
 
 ## Profiling
 
@@ -77,7 +88,11 @@ Buggregator's profiler module renders:
 ```php
 trap()::profile(new Excimer(period: 0.001, clock: Clock::Wall))
     ->name('POST /docs/contact')
-    ->tags(['correlation_id' => $messageId])
+    ->tags([
+        'environment' => $environment,
+        'request_id' => $requestId,
+        'trace_id' => $traceId,
+    ])
     ->sample($sampleRate)
     ->toServer($endpoint, Format::XHProf)
     ->run($callback);
@@ -97,8 +112,9 @@ profiling needs neither.
 - The **mock server** simulates a third party deterministically:
   `CRM_ENDPOINT=http://buggregator:8000/mock/crm/events`.
 - The **HTTP proxy** relays to a real service and captures both sides:
-  `HTTP_CLIENT_PROXY=http://buggregator:8080` with `HTTP_CLIENT_INSECURE=true`
-  only for a development process. It is never a global TLS setting.
+  `HTTP_CLIENT_PROXY=http://buggregator:8080`. `HTTP_CLIENT_INSECURE=true` is
+  accepted only while `APP_DEBUG=true`; the boot fails outside development. It
+  is never a global TLS setting.
 
 The committed mock rules cover `202`, transient `503`, definitive `400` and a
 slow response. The normal application uses the `202` rule.
@@ -115,11 +131,19 @@ composer test:buggregator
 
 The opt-in suite uses the `buggregator` resource tag. It expects
 `BUGGREGATOR_URL`, `BUGGREGATOR_SMTP` and `BUGGREGATOR_MONOLOG` to point at a
-running server. It submits a unique contact, runs a real worker cycle, then
-polls the API with a bounded timeout for the exact correlation id. Sentry
-exceptions are tagged with a per-run `e2e_run_id`, so a previous run cannot
-satisfy the assertion. It fails if an event is missing; the ordinary suite
-never needs a server.
+running server. The contact test submits two successive contacts on the same
+server, runs a real worker cycle for each, then polls the API with a bounded
+timeout.
+
+Each event is correlated on its own: the SMTP, SMS, Monolog and HTTP dump must
+carry that run's message id, and the trace is selected by the same id in its
+span attributes. The profile is selected by the trace id in its tags. The
+second run must not satisfy the first assertion: the test asserts that neither
+set contains the other id or email, and that the two traces differ. Sentry
+exceptions are tagged with a per-run `e2e_run_id`, so a previous exception
+cannot satisfy the assertion. CI runs the whole suite twice against the same
+Buggregator server. It fails if an event is missing; the ordinary suite never
+needs a server.
 
 ## Boundaries this exercises
 

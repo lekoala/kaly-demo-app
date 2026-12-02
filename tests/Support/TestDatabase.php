@@ -23,7 +23,7 @@ use Kaly\Util\Env;
  * This is deliberately not a transaction rollback: an HTTP request commits,
  * the task worker opens its own connection, and a mailer or any external
  * effect is outside the transaction. Resetting rows is the only reset that
- * covers what the witness actually exercises.
+ * covers what the demo app actually exercises.
  */
 final readonly class TestDatabase
 {

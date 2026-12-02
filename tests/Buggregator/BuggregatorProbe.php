@@ -21,6 +21,9 @@ use Kaly\Util\Json;
 use Kaly\Util\Types;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Sentry\SentrySdk;
+use Sentry\State\HubInterface;
+use Throwable;
 
 /**
  * A real application booted against a running Buggregator instance.
@@ -30,6 +33,9 @@ use RuntimeException;
  */
 final readonly class BuggregatorProbe
 {
+    /**
+     * @param array<string, array{exists: bool, value: mixed}> $previousEnvironment
+     */
     public function __construct(
         public App $app,
         public TestClient $client,
@@ -38,6 +44,9 @@ final readonly class BuggregatorProbe
         public string $runId,
         public string $baseUrl,
         public string $project,
+        private array $previousEnvironment,
+        private HubInterface $previousHub,
+        private bool $scopePushed,
     ) {}
 
     public static function boot(TestDatabase $database): self
@@ -56,41 +65,67 @@ final readonly class BuggregatorProbe
         $authority = $host . ':' . $port;
         $smtp = self::env('BUGGREGATOR_SMTP', $host . ':1025');
         $monolog = self::env('BUGGREGATOR_MONOLOG', $host . ':9913');
-        $project = self::env('BUGGREGATOR_PROJECT', 'kaly-witness');
-
-        $_ENV['SENTRY_DSN'] = "http://sentry@{$authority}/{$project}";
-        $_ENV['SENTRY_TRACES_SAMPLE_RATE'] = '1.0';
-        $_ENV['MONOLOG_SOCKET_URL'] = "tcp://{$monolog}";
-        $_ENV['BUGGREGATOR_PROJECT'] = $project;
-        $_ENV['MAILER_DSN'] = "smtp://{$project}:any@{$smtp}";
-        $_ENV['SMS_ENDPOINT'] = "{$baseUrl}/sms/twilio/{$project}";
-        $_ENV['SMS_FROM'] = self::env('SMS_FROM', '+10000000000');
-        $_ENV['CRM_ENDPOINT'] = "{$baseUrl}/mock/crm/events";
-        $_ENV['CRM_PROJECT'] = $project;
-        $_ENV['PROFILER_ENDPOINT'] = "http://profiler:{$project}@{$authority}/api/profiler/store";
-        $_ENV['PROFILER_CLOCK'] = 'wall';
-        $_ENV['PROFILER_SAMPLE_RATE'] = '1.0';
-
+        $project = self::env('BUGGREGATOR_PROJECT', 'kaly-demo-app');
         $runId = bin2hex(random_bytes(8));
-        $database->reset();
 
-        /** @var App $app */
-        $app = require dirname(__DIR__, 2) . '/bootstrap.php';
-        $app->boot();
+        $environment = [
+            'SENTRY_DSN' => "http://sentry@{$authority}/{$project}",
+            'SENTRY_TRACES_SAMPLE_RATE' => '1.0',
+            'MONOLOG_SOCKET_URL' => "tcp://{$monolog}",
+            'BUGGREGATOR_PROJECT' => $project,
+            'MAILER_DSN' => "smtp://{$project}:any@{$smtp}",
+            'SMS_ENDPOINT' => "{$baseUrl}/sms/twilio/{$project}",
+            'SMS_FROM' => self::env('SMS_FROM', '+10000000000'),
+            'CRM_ENDPOINT' => "{$baseUrl}/mock/crm/events",
+            'CRM_PROJECT' => $project,
+            'PROFILER_ENDPOINT' => "http://profiler:{$project}@{$authority}/api/profiler/store",
+            'PROFILER_CLOCK' => 'wall',
+            'PROFILER_SAMPLE_RATE' => '1.0',
+        ];
 
-        \Sentry\configureScope(static function (\Sentry\State\Scope $scope) use ($runId): void {
-            $scope->setTag('e2e_run_id', $runId);
-        });
+        $previousEnvironment = self::snapshotEnvironment(array_keys($environment));
+        $previousHub = SentrySdk::getCurrentHub();
+        $scopePushed = false;
 
-        return new self(
-            $app,
-            TestClient::for($app),
-            $app->container()->get(Connection::class),
-            $database,
-            $runId,
-            $baseUrl,
-            $project,
-        );
+        try {
+            foreach ($environment as $key => $value) {
+                $_ENV[$key] = $value;
+            }
+
+            $database->reset();
+
+            /** @var App $app */
+            $app = require dirname(__DIR__, 2) . '/bootstrap.php';
+            $app->boot();
+
+            $hub = SentrySdk::getCurrentHub();
+            $hub->pushScope();
+            $scopePushed = true;
+            $hub->configureScope(static function (\Sentry\State\Scope $scope) use ($runId): void {
+                $scope->setTag('e2e_run_id', $runId);
+            });
+
+            return new self(
+                $app,
+                TestClient::for($app),
+                $app->container()->get(Connection::class),
+                $database,
+                $runId,
+                $baseUrl,
+                $project,
+                $previousEnvironment,
+                $previousHub,
+                $scopePushed,
+            );
+        } catch (Throwable $exception) {
+            if ($scopePushed) {
+                SentrySdk::getCurrentHub()->popScope();
+            }
+            SentrySdk::setCurrentHub($previousHub);
+            self::restoreEnvironment($previousEnvironment);
+
+            throw $exception;
+        }
     }
 
     private static function env(string $key, string $default = ''): string
@@ -98,6 +133,35 @@ final readonly class BuggregatorProbe
         $value = $_ENV[$key] ?? getenv($key);
 
         return is_string($value) && $value !== '' ? $value : $default;
+    }
+
+    /**
+     * @param list<string> $keys
+     * @return array<string, array{exists: bool, value: mixed}>
+     */
+    private static function snapshotEnvironment(array $keys): array
+    {
+        $snapshot = [];
+        foreach ($keys as $key) {
+            $exists = array_key_exists($key, $_ENV);
+            $snapshot[$key] = ['exists' => $exists, 'value' => $exists ? $_ENV[$key] : null];
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * @param array<string, array{exists: bool, value: mixed}> $snapshot
+     */
+    private static function restoreEnvironment(array $snapshot): void
+    {
+        foreach ($snapshot as $key => $entry) {
+            if ($entry['exists']) {
+                $_ENV[$key] = $entry['value'];
+            } else {
+                unset($_ENV[$key]);
+            }
+        }
     }
 
     public function runWorker(): int
@@ -129,7 +193,15 @@ final readonly class BuggregatorProbe
 
     public function shutdown(): void
     {
-        $this->app->shutdown();
+        try {
+            $this->app->shutdown();
+        } finally {
+            if ($this->scopePushed) {
+                SentrySdk::getCurrentHub()->popScope();
+            }
+            SentrySdk::setCurrentHub($this->previousHub);
+            self::restoreEnvironment($this->previousEnvironment);
+        }
     }
 
     public function lastContactId(): string
@@ -158,6 +230,167 @@ final readonly class BuggregatorProbe
         }
 
         return $events;
+    }
+
+    /**
+     * Group the events that carry this run's correlation id.
+     *
+     * Each event is checked on its own: an event from another execution never
+     * counts, even when another event of the same type is present.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public function contactEvents(string $correlationId): array
+    {
+        $groups = ['smtp' => [], 'sms' => [], 'monolog' => [], 'http-dump' => []];
+
+        foreach ($this->events() as $event) {
+            $type = Assert::string($event['type'] ?? null, 'A Buggregator event has no string type');
+            if (!array_key_exists($type, $groups)) {
+                continue;
+            }
+            if (!str_contains(Json::encode($event, JSON_UNESCAPED_SLASHES), $correlationId)) {
+                continue;
+            }
+
+            $groups[$type][] = $event;
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Bounded polling for the four event channels of one contact submission.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public function waitForContactEvents(string $correlationId, float $timeout = 15.0): array
+    {
+        $missing = [];
+        $deadline = microtime(true) + $timeout;
+        do {
+            $groups = $this->contactEvents($correlationId);
+            $missing = [];
+            foreach (array_keys($groups) as $type) {
+                if ($groups[$type] === []) {
+                    $missing[] = $type;
+                }
+            }
+            if ($missing === []) {
+                return $groups;
+            }
+            usleep(100_000);
+        } while (microtime(true) < $deadline);
+
+        throw new RuntimeException(
+            'Buggregator did not receive all events for ' . $correlationId . ' within ' . $timeout . 's. Missing: '
+                . implode(', ', $missing),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function traces(): array
+    {
+        $path = '/api/sentry/traces?window=all&limit=50&project=' . rawurlencode($this->project);
+        $payload = $this->get($path);
+        $data = Assert::isList($payload['data'] ?? null, 'Buggregator traces response has no "data" list');
+
+        $traces = [];
+        foreach (Types::arraysOf($data) as $index => $trace) {
+            $trace = Assert::isMap($trace, "Buggregator trace #{$index} is not a JSON object");
+            Assert::string($trace['trace_id'] ?? null, "Buggregator trace #{$index} has no trace_id");
+            $traces[] = $trace;
+        }
+
+        return $traces;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function trace(string $traceId): array
+    {
+        return $this->get('/api/sentry/traces/' . rawurlencode($traceId));
+    }
+
+    /**
+     * @param array<string, mixed> $trace
+     * @return list<array<string, mixed>>
+     */
+    public function spans(array $trace): array
+    {
+        $spans = Assert::isList($trace['spans'] ?? null, 'A Sentry trace has no spans list');
+
+        $result = [];
+        foreach (Types::arraysOf($spans) as $index => $span) {
+            $result[] = Assert::isMap($span, "Sentry span #{$index} is not a JSON object");
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<string, mixed> $trace
+     */
+    public function traceId(array $trace): string
+    {
+        return Assert::string($trace['trace_id'] ?? null, 'A Sentry trace has no trace_id');
+    }
+
+    /**
+     * Find the trace whose spans carry this run's correlation id.
+     *
+     * @return array<string, mixed>
+     */
+    public function waitForTrace(string $correlationId, float $timeout = 15.0): array
+    {
+        $deadline = microtime(true) + $timeout;
+        do {
+            foreach ($this->traces() as $trace) {
+                $detail = $this->trace($this->traceId($trace));
+                foreach ($this->spans($detail) as $span) {
+                    $attributes = Assert::isMap($span['attributes'] ?? [], 'A Sentry span has no attributes object');
+                    if (Types::stringOrNull($attributes['correlation_id'] ?? null) === $correlationId) {
+                        return $detail;
+                    }
+                }
+            }
+            usleep(100_000);
+        } while (microtime(true) < $deadline);
+
+        throw new RuntimeException(
+            'Buggregator did not receive a trace for ' . $correlationId . ' within ' . $timeout . 's.',
+        );
+    }
+
+    /**
+     * Find the profile attached to one trace.
+     *
+     * @return array<string, mixed>
+     */
+    public function waitForProfile(string $traceId, float $timeout = 15.0): array
+    {
+        $deadline = microtime(true) + $timeout;
+        do {
+            foreach ($this->events() as $event) {
+                if (Assert::string($event['type'] ?? null, 'A Buggregator event has no string type') !== 'profiler') {
+                    continue;
+                }
+
+                $payload = Assert::isMap($event['payload'] ?? null, 'A Buggregator profiler event has no payload');
+                $tags = Assert::isMap($payload['tags'] ?? [], 'A Buggregator profiler event has no tags');
+                if (Types::stringOrNull($tags['trace_id'] ?? null) === $traceId) {
+                    return $event;
+                }
+            }
+            usleep(100_000);
+        } while (microtime(true) < $deadline);
+
+        throw new RuntimeException(
+            'Buggregator did not receive a profile for trace ' . $traceId . ' within ' . $timeout . 's.',
+        );
     }
 
     /**

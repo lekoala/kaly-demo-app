@@ -1,10 +1,10 @@
-# Buggregator development configuration for the Kaly witness.
+# Buggregator development configuration for the Kaly demo app.
 #
 # The demo only speaks standard protocols (Sentry, SMTP, Monolog, HTTP). This
 # file is mounted read-only into the development container.
 projects:
-  - key: kaly-witness
-    name: Kaly Witness
+  - key: kaly-demo-app
+    name: Kaly Demo App
 
 mocks:
   - name: CRM accepts the acknowledgement

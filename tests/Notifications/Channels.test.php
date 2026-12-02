@@ -55,7 +55,7 @@ return [
 
     test('the CRM adapter maps 202, 503 and 400 to a delivery policy', function () use ($factory): void {
         $tracer = new RecordingTracer();
-        $config = new CrmConfig('http://buggregator.test/mock/crm/events', 'kaly-witness');
+        $config = new CrmConfig('http://buggregator.test/mock/crm/events', 'kaly-demo-app');
         $http = new RecordingHttpClient([
             $factory->createResponse(202),
             $factory->createResponse(503),
@@ -68,7 +68,7 @@ return [
         expect($crm->notify('three', 'ada@example.test', null))->toBe(CrmResult::Rejected);
 
         expect(count($http->requests))->toBe(3);
-        expect($http->requests[0]->getHeaderLine('X-Buggregator-Project'))->toBe('kaly-witness');
+        expect($http->requests[0]->getHeaderLine('X-Buggregator-Project'))->toBe('kaly-demo-app');
         expect($http->requests[0]->getHeaderLine('Idempotency-Key'))->toBe('one');
     }),
 
