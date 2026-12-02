@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pages;
 
 use Kaly\Router\RouteGenerationException;
+use Kaly\Util\Lists;
 
 /**
  * Generates the public url of a CMS page.
@@ -18,8 +19,7 @@ final readonly class PageUrlGenerator
 {
     public function __construct(
         private string $mount = '/',
-    ) {
-    }
+    ) {}
 
     public function page(Page $page): string
     {
@@ -31,10 +31,7 @@ final readonly class PageUrlGenerator
      */
     public function forPath(string $path): string
     {
-        $segments = array_values(array_filter(
-            explode('/', trim($path, '/')),
-            static fn(string $segment): bool => $segment !== '',
-        ));
+        $segments = Lists::filter(explode('/', trim($path, '/')), static fn(string $segment): bool => $segment !== '');
 
         $prefix = trim($this->mount, '/');
         if ($prefix !== '') {
@@ -48,17 +45,14 @@ final readonly class PageUrlGenerator
         // The same encoding point as named-route generation: encoded
         // separators survive, and `.`/`..` are refused because clients
         // resolve them away from the requested page.
-        return '/' . implode('/', array_map(
-            static function (string $segment): string {
-                if ($segment === '.' || $segment === '..') {
-                    throw new RouteGenerationException(
-                        "Cannot generate a CMS page url with the value '{$segment}': clients remove dot segments from urls",
-                    );
-                }
+        return '/' . implode('/', array_map(static function (string $segment): string {
+            if ($segment === '.' || $segment === '..') {
+                throw new RouteGenerationException(
+                    "Cannot generate a CMS page url with the value '{$segment}': clients remove dot segments from urls",
+                );
+            }
 
-                return rawurlencode($segment);
-            },
-            $segments,
-        ));
+            return rawurlencode($segment);
+        }, $segments));
     }
 }

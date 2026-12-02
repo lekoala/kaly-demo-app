@@ -189,8 +189,9 @@ separate step.
 **Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
 module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
 `Pages` and application infrastructure. `composer lint:kaly` runs the opt-in
-`kaly/no-exit` and `kaly/no-implicit-clock-read` rules from `kaly-mago`. All
-three run in `composer test`.
+`kaly/no-exit`, `kaly/no-implicit-clock-read`, `kaly/no-source-scan-test`,
+`kaly/prefer-list-helper` and `kaly/no-nested-array-pipeline` rules from
+`kaly-mago`. All three checks run in `composer test`.
 
 ## Migrations
 

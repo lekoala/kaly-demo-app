@@ -49,7 +49,7 @@
         "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan",
         "analyse": "mago analyze",
         "guard": "mago guard src modules",
-        "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read",
+        "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read --only kaly/no-source-scan-test --only kaly/prefer-list-helper --only kaly/no-nested-array-pipeline",
         "migrate": "@php bin/migrate.php",
         "db:reset": "@php bin/db-reset.php",
         "worker": "@php bin/worker.php"
