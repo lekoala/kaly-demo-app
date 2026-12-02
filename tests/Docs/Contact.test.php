@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Infrastructure\DbalUnitOfWork;
+use App\Notifications\CrmResult;
 use App\Tests\Witness;
 use Docs\Contact\ContactInput;
 use Docs\Contact\DbalContactMessageRepository;
@@ -104,6 +105,73 @@ return [
         expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('done');
     }),
 
+    test('a phone number receives an SMS and a CRM notification', function (Witness $witness): void {
+        $witness->client->request('POST', '/docs/contact', [
+            'form' => [
+                'name' => 'Ada',
+                'email' => 'ada@example.test',
+                'phone' => '+32 470 12 34 56',
+                'message' => 'Please acknowledge this message by SMS too.',
+            ],
+        ])->response();
+
+        expect($witness->runWorker())->toBe(1);
+
+        expect($witness->mailer->count())->toBe(1);
+        expect($witness->sms->count())->toBe(1);
+        expect($witness->sms->messages()[0]['to'])->toBe('+32 470 12 34 56');
+        expect($witness->sms->messages()[0]['body'])->toContain('Reference:');
+
+        expect($witness->crm->count())->toBe(1);
+        expect($witness->crm->events()[0]['phone'])->toBe('+32 470 12 34 56');
+        expect($witness->connection->fetchOne('SELECT phone FROM contact_messages'))->toBe('+32 470 12 34 56');
+        expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('done');
+    }),
+
+    test('a temporary CRM failure is retried before any delivery', function (Witness $witness): void {
+        $witness->crm->result = CrmResult::Retryable;
+        $witness->client->request('POST', '/docs/contact', [
+            'form' => [
+                'name' => 'Ada',
+                'email' => 'ada@example.test',
+                'message' => 'The CRM is temporarily unavailable.',
+            ],
+        ])->response();
+
+        expect($witness->runWorker())->toBe(1);
+
+        expect($witness->crm->count())->toBe(1);
+        expect($witness->mailer->count())->toBe(0);
+        expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('pending');
+        expect((int) $witness->connection->fetchOne('SELECT attempts FROM kaly_tasks'))->toBe(1);
+
+        $witness->crm->result = CrmResult::Accepted;
+        $witness->connection->executeStatement('UPDATE kaly_tasks SET available_at = now()');
+
+        expect($witness->runWorker())->toBe(1);
+        expect($witness->crm->count())->toBe(2);
+        expect($witness->mailer->count())->toBe(1);
+        expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('done');
+    }),
+
+    test('a definitive CRM rejection fails the task without delivery', function (Witness $witness): void {
+        $witness->crm->result = CrmResult::Rejected;
+        $witness->client->request('POST', '/docs/contact', [
+            'form' => [
+                'name' => 'Ada',
+                'email' => 'ada@example.test',
+                'message' => 'The CRM refuses this contact.',
+            ],
+        ])->response();
+
+        expect($witness->runWorker())->toBe(1);
+
+        expect($witness->crm->count())->toBe(1);
+        expect($witness->mailer->count())->toBe(0);
+        expect($witness->sms->count())->toBe(0);
+        expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('failed');
+    }),
+
     test('dispatch failure rolls back the message', function (Witness $witness): void {
         $connection = $witness->database->newConnection();
         $repository = new DbalContactMessageRepository($connection);
@@ -118,6 +186,7 @@ return [
                 }
             },
             new Kaly\Clock\FrozenClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')),
+            new App\Infrastructure\Observability\NoopTracer(),
         );
 
         expect(static fn(): string => $useCase(new ContactInput('Ada', 'ada@example.test', 'This must not survive.')))

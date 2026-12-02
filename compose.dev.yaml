@@ -1,0 +1,75 @@
+# Development overlay: Buggregator, the dev image and the worker.
+#
+# docker compose -f compose.yaml -f compose.dev.yaml up -d
+#
+# The application still speaks only standard protocols. Buggregator is a
+# development destination, not an application dependency.
+
+x-observability-env: &observability-env
+  BUGGREGATOR_PROJECT: kaly-witness
+  APP_DEBUG: "true"
+  SENTRY_DSN: http://sentry@buggregator:8000/kaly-witness
+  SENTRY_TRACES_SAMPLE_RATE: "1.0"
+  MONOLOG_SOCKET_URL: tcp://buggregator:9913
+  VAR_DUMPER_FORMAT: server
+  VAR_DUMPER_SERVER: buggregator:9912
+  MAILER_DSN: smtp://kaly-witness:any@buggregator:1025
+  SMS_ENDPOINT: http://buggregator:8000/sms/twilio/kaly-witness
+  SMS_FROM: "+10000000000"
+  CRM_ENDPOINT: http://buggregator:8000/mock/crm/events
+  CRM_PROJECT: kaly-witness
+  PROFILER_ENDPOINT: http://profiler:kaly-witness@buggregator:8000/api/profiler/store
+  PROFILER_CLOCK: wall
+  PROFILER_SAMPLE_RATE: "1.0"
+
+services:
+  buggregator:
+    image: ghcr.io/buggregator/server:2.17.1
+    environment:
+      UPDATE_CHECK_ENABLED: "false"
+    ports:
+      - "127.0.0.1:18000:8000"
+      - "127.0.0.1:11025:1025"
+      - "127.0.0.1:19912:9912"
+      - "127.0.0.1:19913:9913"
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./buggregator.yaml:/buggregator.yaml:ro
+
+  app:
+    profiles: []
+    build:
+      context: .
+      target: dev
+    environment:
+      <<: *observability-env
+      APP_TIMEZONE: UTC
+      APP_SECRET: change-me
+      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_witness
+      MAILER_FROM: no-reply@example.test
+    depends_on:
+      postgres:
+        condition: service_healthy
+      buggregator:
+        condition: service_started
+
+  worker:
+    build:
+      context: .
+      target: dev
+    command: ["php", "bin/worker.php"]
+    environment:
+      <<: *observability-env
+      APP_TIMEZONE: UTC
+      APP_SECRET: change-me
+      DATABASE_URL: postgresql://kaly:kaly@postgres:5432/kaly_witness
+      MAILER_FROM: no-reply@example.test
+      WORKER_QUEUES: contact
+      WORKER_IDLE_SLEEP_MS: "200"
+      WORKER_TASK_TIMEOUT_SECONDS: "0"
+      WORKER_LEASE_SECONDS: "30"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      buggregator:
+        condition: service_started

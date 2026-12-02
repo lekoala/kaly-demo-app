@@ -9,17 +9,23 @@
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.2",
         "doctrine/migrations": "^3.9",
-        "lekoala/kaly": "^0.14",
+        "lekoala/kaly": "^0.15",
         "lekoala/kaly-di": "^0.6",
         "lekoala/kaly-tasks": "^0.8",
         "lekoala/kaly-tpl": "^0.6",
+        "monolog/monolog": "^3.13",
         "nyholm/psr7": "^1.8",
+        "psr/http-client": "^1.0",
+        "sentry/sentry": "^4.39",
+        "symfony/http-client": "^7.4",
         "symfony/mailer": "^7.1"
     },
     "require-dev": {
+        "buggregator/trap": "1.25.0",
         "carthage-software/mago": "^1.62",
         "lekoala/kaly-mago": "^0.3",
-        "lekoala/kaly-tests": "^0.4"
+        "lekoala/kaly-tests": "^0.4",
+        "symfony/var-dumper": "^7.4"
     },
     "autoload": {
         "psr-4": {
@@ -44,9 +50,10 @@
             "@lint:kaly",
             "@test:suite"
         ],
-        "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php",
-        "test:changed": "kaly-tests --bootstrap=tests/bootstrap.php --changed",
-        "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan",
+        "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php --without=buggregator",
+        "test:buggregator": "kaly-tests --bootstrap=tests/bootstrap.php --requires=buggregator",
+        "test:changed": "kaly-tests --bootstrap=tests/bootstrap.php --changed --without=buggregator",
+        "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan --without=buggregator",
         "analyse": "mago analyze",
         "guard": "mago guard src modules",
         "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read --only kaly/no-source-scan-test --only kaly/prefer-list-helper --only kaly/no-nested-array-pipeline",

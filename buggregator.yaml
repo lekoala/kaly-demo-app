@@ -1,0 +1,44 @@
+# Buggregator development configuration for the Kaly witness.
+#
+# The demo only speaks standard protocols (Sentry, SMTP, Monolog, HTTP). This
+# file is mounted read-only into the development container.
+projects:
+  - key: kaly-witness
+    name: Kaly Witness
+
+mocks:
+  - name: CRM accepts the acknowledgement
+    method: POST
+    path: /crm/events
+    status: 202
+    headers:
+      Content-Type: application/json
+    body: '{"accepted": true}'
+
+  - name: CRM is temporarily unavailable
+    method: POST
+    path: /crm/events/transient
+    status: 503
+    headers:
+      Content-Type: application/json
+    body: '{"error": "temporarily unavailable"}'
+
+  - name: CRM rejects the acknowledgement
+    method: POST
+    path: /crm/events/rejected
+    status: 400
+    headers:
+      Content-Type: application/json
+    body: '{"error": "rejected"}'
+
+  - name: CRM answers slowly
+    method: POST
+    path: /crm/events/slow
+    status: 202
+    delay: 500ms
+    headers:
+      Content-Type: application/json
+    body: '{"accepted": true}'
+
+update_check:
+  enabled: false

@@ -17,3 +17,11 @@ $_ENV['DATABASE_URL'] = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_witness_tes
 $_ENV['MAILER_DSN'] = 'null://default';
 $_ENV['MAILER_FROM'] = 'no-reply@example.test';
 $_ENV['WORKER_QUEUES'] = 'contact';
+
+// Observability is a development companion, never a test dependency.
+$_ENV['SENTRY_DSN'] = '';
+$_ENV['MONOLOG_SOCKET_URL'] = '';
+$_ENV['PROFILER_ENDPOINT'] = '';
+$_ENV['SMS_ENDPOINT'] = '';
+$_ENV['CRM_ENDPOINT'] = '';
+$_ENV['HTTP_CLIENT_PROXY'] = '';

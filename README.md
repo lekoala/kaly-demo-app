@@ -14,12 +14,14 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 ## Stack
 
 - PHP 8.4, PostgreSQL 18
-- `lekoala/kaly` 0.14, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
+- `lekoala/kaly` 0.15, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
+- Sentry 4 and Monolog 3 for the opt-in development telemetry
 - `lekoala/kaly-tests` 0.4, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly-mago` is consumed from the released `0.3` line for this integration.
+`kaly` 0.15, `kaly-mago` 0.3, `kaly-tests` 0.4 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -143,7 +145,7 @@ The suite covers:
 - many sequential requests on one boot, and two interleaved requests with
   Fibers on the same boot;
 - contact validation, transactional storage, real worker execution, retry after
-  a mail failure, and deduplication;
+  a delivery failure, optional SMS and CRM notification, and deduplication;
 - the schema and the seed.
 
 The suite is defined with `kaly-tests`: each `.test.php` file returns test
@@ -206,6 +208,30 @@ precise `@var` lines for `$v` and its render data. The marker lets
 `TemplateDocblocker::syncManaged()` refresh that block in development while
 keeping the written array shapes and callable signatures.
 
+## Observability
+
+The witness doubles as a reference application for a realistic development
+stack. `compose.dev.yaml` starts Buggregator next to PostgreSQL, the
+application and the worker:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d
+docker compose -f compose.yaml -f compose.dev.yaml run --rm app php bin/migrate.php
+```
+
+The contact form is the vertical scenario: HTTP trace, structured logs,
+transactional persistence, a `kaly-tasks` job, a CRM webhook through the mock
+server, an email through the SMTP catcher and an optional SMS through the
+gateway. The same correlation id is carried across all of them. The full
+protocol map, the correlation rules, the Excimer/Trap profiling setup and the
+test strategy are documented in [`docs/buggregator.md`](docs/buggregator.md).
+
+Observability is opt-in: without the `SENTRY_DSN`, `MONOLOG_SOCKET_URL`,
+`PROFILER_ENDPOINT`, `SMS_ENDPOINT` and `CRM_ENDPOINT` values, the application
+uses a `NullLogger`, a no-op tracer, no profiler and in-memory/no-op channels.
+`composer test` is hermetic; `composer test:buggregator` is the opt-in suite
+that proves the real delivery.
+
 ## Migrations
 
 The schema is a real Doctrine migration in `migrations/`. The queue DDL is
@@ -237,16 +263,19 @@ worker after a deployment (its process is crash-only by design).
 
 ## CI
 
-`.github/workflows/ci.yml` has two jobs:
+`.github/workflows/ci.yml` has three jobs:
 
 - **stable** installs the published `lekoala/kaly` matching `composer.json`;
 - **candidate** checks out `lekoala/kaly` at `master` (or a `workflow_dispatch`
   ref), installs it as `dev-master`, then verifies the commit Composer
   recorded in `composer.lock` (`source.reference`) against the checkout's SHA
-  with `bin/verify-installed-kaly.php`.
+  with `bin/verify-installed-kaly.php`;
+- **buggregator** runs the opt-in integration suite against a pinned
+  Buggregator container, with `ext-excimer` installed for the profiling path.
 
-Both jobs run `composer test`: Mago analysis, the Guard perimeter, then the
-kaly-tests suite.
+The stable and candidate jobs run `composer test`: Mago analysis, the Guard
+perimeter, then the hermetic kaly-tests suite. The Buggregator job runs
+`composer test:buggregator` only.
 
 The verification is the point: `composer show` can display a version while a
 path/dist cache serves another tree. `source.reference` is what will be built.

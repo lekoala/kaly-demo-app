@@ -13,7 +13,7 @@ final readonly class ContactMessage
         public string $name,
         public string $email,
         public string $message,
+        public ?string $phone,
         public DateTimeImmutable $createdAt,
-    ) {
-    }
+    ) {}
 }

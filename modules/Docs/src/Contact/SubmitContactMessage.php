@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Docs\Contact;
 
+use App\Infrastructure\Observability\Tracer;
 use App\Infrastructure\UnitOfWork;
 use Docs\Task\SendContactAcknowledgement;
 use Kaly\Task\TaskDispatcher;
@@ -24,8 +25,8 @@ final readonly class SubmitContactMessage
         private UnitOfWork $database,
         private TaskDispatcher $tasks,
         private ClockInterface $clock,
-    ) {
-    }
+        private Tracer $tracer,
+    ) {}
 
     public function __invoke(ContactInput $input): string
     {
@@ -34,6 +35,7 @@ final readonly class SubmitContactMessage
             name: $input->name,
             email: $input->email,
             message: $input->message,
+            phone: $input->phone,
             createdAt: $this->clock->now(),
         );
 
@@ -44,6 +46,9 @@ final readonly class SubmitContactMessage
                 messageId: $message->id,
                 email: $message->email,
                 name: $message->name,
+                phone: $message->phone,
+                sentryTrace: $this->tracer->traceparent(),
+                baggage: $this->tracer->baggage(),
             ));
         });
 

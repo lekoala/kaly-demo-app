@@ -13,12 +13,6 @@ return SelectionConfig::create()
     ->map('modules/Docs', 'tests/Docs')
     ->map('modules/Pages/templates', 'tests/Pages')
     ->map('modules/Docs/templates', 'tests/Docs')
-    ->invalidateOn(
-        'bootstrap.php',
-        'composer.json',
-        'composer.lock',
-        'mago.toml',
-        'migrations',
-        'src',
-        'templates',
-    );
+    ->map('src/Notifications', 'tests/Notifications')
+    ->map('src/Infrastructure/Observability', 'tests/Notifications')
+    ->invalidateOn('bootstrap.php', 'composer.json', 'composer.lock', 'mago.toml', 'migrations', 'src', 'templates');

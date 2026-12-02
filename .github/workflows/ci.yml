@@ -121,3 +121,68 @@ jobs:
 
       - name: Tests
         run: composer test
+
+  buggregator:
+    name: Buggregator integration
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: kaly_witness_test
+          POSTGRES_USER: kaly
+          POSTGRES_PASSWORD: kaly
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+      buggregator:
+        image: ghcr.io/buggregator/server:2.17.1
+        env:
+          UPDATE_CHECK_ENABLED: "false"
+        ports:
+          - 18000:8000
+          - 11025:1025
+          - 19913:9913
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          ini-values: zend.assertions=1
+          extensions: pdo_pgsql, pcntl, sockets, excimer
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Wait for Buggregator
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18000/api/settings >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Buggregator did not start" >&2
+          exit 1
+
+      - name: Buggregator integration tests
+        env:
+          BUGGREGATOR_URL: http://127.0.0.1:18000
+          BUGGREGATOR_SMTP: 127.0.0.1:11025
+          BUGGREGATOR_MONOLOG: 127.0.0.1:19913
+          BUGGREGATOR_PROJECT: kaly-witness
+        run: composer test:buggregator

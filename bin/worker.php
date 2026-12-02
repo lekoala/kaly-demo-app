@@ -35,7 +35,13 @@ $workerConfig = $container->get(WorkerConfig::class);
 $worker = new Worker(
     new PostgresTaskStore(new DoctrineConnection($connection)),
     $registry,
-    static fn(callable $task): mixed => $injector->invoke($task),
+    static function (callable $task) use ($injector): mixed {
+        try {
+            return $injector->invoke($task);
+        } finally {
+            \Sentry\flush();
+        }
+    },
     $logger,
 );
 

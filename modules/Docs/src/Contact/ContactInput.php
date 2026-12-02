@@ -18,8 +18,8 @@ final readonly class ContactInput implements RequestInput, ValidatableInput
         public string $name,
         public string $email,
         public string $message,
-    ) {
-    }
+        public ?string $phone = null,
+    ) {}
 
     public function validate(Validator $validator): void
     {
@@ -28,6 +28,8 @@ final readonly class ContactInput implements RequestInput, ValidatableInput
             ->length('name', $this->name, max: 120)
             ->email('email', $this->email)
             ->notBlank('message', $this->message)
-            ->length('message', $this->message, min: 10, max: 5000);
+            ->length('message', $this->message, min: 10, max: 5000)
+            ->length('phone', $this->phone, max: 32)
+            ->matches('phone', $this->phone, '/^\+?[0-9 .-]{6,32}$/');
     }
 }

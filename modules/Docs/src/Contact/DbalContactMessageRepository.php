@@ -10,8 +10,7 @@ final readonly class DbalContactMessageRepository implements ContactMessageRepos
 {
     public function __construct(
         private Connection $connection,
-    ) {
-    }
+    ) {}
 
     public function add(ContactMessage $message): void
     {
@@ -20,6 +19,7 @@ final readonly class DbalContactMessageRepository implements ContactMessageRepos
             'name' => $message->name,
             'email' => $message->email,
             'message' => $message->message,
+            'phone' => $message->phone,
             'created_at' => $message->createdAt->format('Y-m-d H:i:s.uP'),
         ]);
     }

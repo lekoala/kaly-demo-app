@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Notifications\CrmNotifier;
+use App\Notifications\SmsSender;
+use App\Tests\Support\RecordingCrmNotifier;
 use App\Tests\Support\RecordingMailer;
+use App\Tests\Support\RecordingSmsSender;
 use App\Tests\Support\SuspendingProbe;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
@@ -23,9 +27,9 @@ use Symfony\Component\Mailer\MailerInterface;
 /**
  * One booted application per test, on a reset database.
  *
- * The test client drives the real kernel; the mailer is the only boundary
- * replaced, so container bindings, routing, persistence and the task worker
- * are exercised as in production.
+ * The test client drives the real kernel; the mailer, SMS and CRM boundaries
+ * are replaced, so container bindings, routing, persistence and the task
+ * worker are exercised as in production.
  */
 final readonly class Witness
 {
@@ -33,36 +37,34 @@ final readonly class Witness
         public App $app,
         public TestClient $client,
         public RecordingMailer $mailer,
+        public RecordingSmsSender $sms,
+        public RecordingCrmNotifier $crm,
         public Connection $connection,
         public SuspendingProbe $probe,
         public TestDatabase $database,
-    ) {
-    }
+    ) {}
 
     public static function boot(TestDatabase $database, SuspendingProbe $probe): self
     {
         $database->reset();
 
         $mailer = new RecordingMailer();
+        $sms = new RecordingSmsSender();
+        $crm = new RecordingCrmNotifier();
 
         /** @var App $app */
         $app = require dirname(__DIR__) . '/bootstrap.php';
-        $app->configure(static function (Definitions $di) use ($mailer): void {
+        $app->configure(static function (Definitions $di) use ($mailer, $sms, $crm): void {
             $di->rebind(MailerInterface::class, $mailer);
+            $di->rebind(SmsSender::class, $sms);
+            $di->rebind(CrmNotifier::class, $crm);
         });
         $app->middleware()->routed($probe);
 
         $app->boot();
         $connection = $app->container()->get(Connection::class);
 
-        return new self(
-            $app,
-            TestClient::for($app),
-            $mailer,
-            $connection,
-            $probe,
-            $database,
-        );
+        return new self($app, TestClient::for($app), $mailer, $sms, $crm, $connection, $probe, $database);
     }
 
     public function shutdown(): void

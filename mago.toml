@@ -18,7 +18,8 @@ command = ["php", ".mago/worker.php"]
 mode = "perimeter"
 
 [guard.perimeter.layers]
-kaly-foundations = ["@native", "Kaly\\**", "Psr\\**", "Doctrine\\**", "Symfony\\**"]
+kaly-foundations = ["@native", "Kaly\\**", "Psr\\**", "Doctrine\\**"]
+integration-libs = ["Symfony\\**", "Sentry\\**", "Monolog\\**", "Buggregator\\**"]
 
 [[guard.perimeter.rules]]
 namespace = "@global"
