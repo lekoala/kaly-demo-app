@@ -9,7 +9,8 @@ reveal friction in real composition, not to exhibit the framework.
 
 This application is the 0.8 witness of the Kaly roadmap: it consumes
 **published** Kaly packages, and CI also runs it against a candidate commit of
-`lekoala/kaly`.
+`lekoala/kaly`. It is an application repository, not a Composer package: it is
+not published on Packagist and is meant to be cloned and run.
 
 ## Stack
 
