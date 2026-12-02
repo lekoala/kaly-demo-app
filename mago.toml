@@ -11,3 +11,29 @@ extensions = ["php", "phtml"]
 [analyzer]
 minimum-fail-level = "error"
 
+
+[guard]
+mode = "perimeter"
+
+[guard.perimeter.layers]
+kaly-foundations = ["@native", "Kaly\\**", "Psr\\**", "Doctrine\\**", "Symfony\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "@global"
+permit = ["@all"]
+reason = "Module config.php files are composition roots: they wire every layer on purpose."
+
+[[guard.perimeter.rules]]
+namespace = "Pages\\"
+permit = ["@self", "@layer:kaly-foundations"]
+reason = "Pages is the CMS module; it depends only on Kaly and its own code."
+
+[[guard.perimeter.rules]]
+namespace = "Docs\\"
+permit = ["@self", "@layer:kaly-foundations", "Pages\\**", "App\\**"]
+reason = "Docs may use the CMS generator and shared application infrastructure."
+
+[[guard.perimeter.rules]]
+namespace = "App\\"
+permit = ["@all"]
+reason = "Application infrastructure is the composition layer."
