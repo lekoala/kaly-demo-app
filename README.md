@@ -16,17 +16,17 @@ package: it is not published on Packagist and is meant to be cloned and run.
 ## Stack
 
 - PHP 8.4, PostgreSQL 18
-- `lekoala/kaly` 0.16.0, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
+- `lekoala/kaly` 0.16.1, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - `lekoala/kaly-forms` 0.2 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
 - OpenAPI 3.1 contract and `league/openapi-psr7-validator` 0.24 for contract tests
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
-- `lekoala/kaly-tests` 0.5, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.5.1, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly` 0.16.0, `kaly-mago` 0.3, `kaly-tests` 0.5 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
+`kaly` 0.16.1, `kaly-mago` 0.3, `kaly-tests` 0.5.1 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -227,8 +227,8 @@ seed run once per kaly-tests worker. Response checks use the optional
 `expectResponse()` surface from kaly-tests for exact status, header and body
 assertions.
 
-Current totals: **66 tests, 301 assertions**. The API suite alone is 28 tests
-and 98 assertions. It uses `check()` from kaly-tests 0.5 to integrate the
+Current totals: **69 tests, 311 assertions**. The API suite alone is 31 tests
+and 108 assertions. It uses `check()` from kaly-tests 0.5.1 to integrate the
 external OpenAPI validator, and a worker-scoped `ApiContract` resource so the
 contract is compiled once per worker.
 
@@ -270,13 +270,12 @@ case boots the application and mutates PostgreSQL, while the database, mailer
 and worker effects are outside the evidence fingerprint. Reusing such a case
 would claim an equivalence the suite cannot prove.
 
-The composition uses one disposable test database, so the suite runs
-sequentially (`--workers=1`, the default). A `--workers=2` probe against a
-dedicated database was run for `tests/Api`: both workers called
-`TestDatabase::prepare()` and one lost the `CREATE DATABASE` race (4 passed, 24
-errors). Worker scope shares immutable preparation, not external state.
-Per-worker databases or schemas derived from `WorkerContext` remain a separate
-step; the probe and the recipe are recorded in [`docs/api.md`](docs/api.md).
+`TestDatabase` now derives one disposable database per worker from
+`RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
+drops it when the worker resource is released. The whole non-Buggregator suite
+runs with `--workers=2`: **69 passed, 311 assertions**, no residual
+`kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
+application owns the external state. See [`docs/api.md`](docs/api.md).
 
 **Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
 module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use

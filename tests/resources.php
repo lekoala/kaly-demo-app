@@ -10,9 +10,17 @@ use App\Tests\Support\TestDatabase;
 use App\Tests\Witness;
 use Kaly\Tests\Resource\ResourceDefinitions;
 use Kaly\Tests\Resource\Scope;
+use Kaly\Tests\Resource\WorkerContext;
 
 return ResourceDefinitions::create()
-    ->factory(TestDatabase::class, static fn(): TestDatabase => TestDatabase::prepare(), scope: Scope::Worker)
+    ->factory(
+        TestDatabase::class,
+        static fn(WorkerContext $context): TestDatabase => TestDatabase::prepare($context),
+        static function (TestDatabase $database): void {
+            $database->drop();
+        },
+        scope: Scope::Worker,
+    )
     ->factory(ApiContract::class, static fn(): ApiContract => ApiContract::create(), scope: Scope::Worker)
     ->factory(SuspendingProbe::class, static fn(): SuspendingProbe => new SuspendingProbe())
     ->factory(

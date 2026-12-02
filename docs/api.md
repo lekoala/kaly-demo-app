@@ -144,8 +144,12 @@ If the 3.1 features were ever only partially interpreted, the fallback is a
   page, contact, contract and docs requests are validated with the same document
   (`ApiContract::assertRequest()`). `TestClient` returns the response only, so
   the recorder is the test-side seam.
-- **Negative control**: a deliberately incompatible response (integer `slug`)
-  must fail the check, proving the validator is not a no-op.
+- **Negative controls**: a valid page response is mutated one property at a
+  time. An integer `slug`, an invalid `updatedAt` and a missing required
+  `title` each fail; a Problem Details with `field: null` passes and
+  `field: 42` fails. A contact request with `phone: null` passes request-side
+  validation. This proves the validator is checking types, formats, `required`
+  and the 3.1 nullable union, not merely rejecting a broken document.
 - **Served bytes**: `/api/openapi.yaml` must be identical to the repository
   file.
 - **Documentation coverage**: every `path` in the contract must appear on
@@ -180,7 +184,7 @@ be a different API.
 The API suite is `tests/Api`:
 
 ```text
-28 tests, 98 assertions
+31 tests, 108 assertions
 ```
 
 It exercises:
@@ -189,11 +193,11 @@ It exercises:
 - `expectResponse()` for status and exact media type;
 - typed JSON decoding through a small helper, because `toHaveJson()` is a strict
   whole-document comparison and `toHaveKey()` is top-level only;
-- `check()` (kaly-tests 0.5) for the external OpenAPI validator;
+- `check()` (kaly-tests 0.5.1) for the external OpenAPI validator;
 - a worker-scoped `ApiContract` resource: the validator is compiled once per
   worker, not once per case;
 - `--json` and `--junit` reports;
-- a `--workers=2` probe.
+- parallel execution with one PostgreSQL database per worker.
 
 ### External assertions
 
@@ -218,51 +222,63 @@ the adapter, and the description prefixes the message.
 ->factory(ApiContract::class, static fn (): ApiContract => ApiContract::create(), scope: Scope::Worker)
 ```
 
-The JSON report shows one acquisition for 27 `Witness` acquisitions: the
-validator is immutable and safely shared inside a worker.
+The JSON report shows one acquisition per worker while `Witness` is rebuilt
+for every scenario: the validator is immutable and safely shared inside a
+worker.
 
 ### Report excerpt
 
 ```text
-Tests: 28, passed: 28, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 98
-Phases: ... execution 820.5 ms (acquisition 625.7 ms, test 190.3 ms, cleanup 0.2 ms)
+Tests: 31, passed: 31, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 108
 ```
 
 `--json` reports `kind: "run"`, `scope.inventoryRestricted: true` (because
 `--tests=tests/Api` was used) and per-resource acquisition counts. `--junit`
 groups cases by logical file, not by worker.
 
-### Parallel probe
+### Parallel workers and PostgreSQL
 
-`--workers=2` on `tests/Api` against a dedicated disposable database
-(`kaly_demo_app_parallel`) produced:
+The first probe exposed the gap: with one shared test database, two workers both
+called `TestDatabase::prepare()`, both saw a missing database, and one lost the
+`CREATE DATABASE` race.
+
+`TestDatabase` now derives its name from both execution contexts:
 
 ```text
-Worker #1: 4 cases
-Worker #2: 24 cases
-Tests: 28, passed: 4, failed: 0, errors: 24
+kaly_demo_app_test_r<runId>_w<workerId>
 ```
 
-Both workers called `TestDatabase::prepare()`. Both saw a missing database and
-both issued `CREATE DATABASE`; one lost the race on
-`pg_database_datname_index`. A green run would not prove safety: the collision
-depends on timing.
+- `RunContext::$id` separates two concurrent runs;
+- `WorkerContext::$id` separates two workers of one run;
+- the database is created, migrated and seeded once per worker;
+- the resource release drops it with `DROP DATABASE ... WITH (FORCE)`;
+- a failed preparation drops the partial database before rethrowing;
+- `Witness` and `BuggregatorProbe` inject the worker URL through
+  `DatabaseConfig` instead of mutating the process environment.
 
-`TestDatabase` is already `Scope::Worker`, but worker scope shares immutable
-preparation, not external state. The documented remedy is a schema or database
-derived from `RunContext::$id` and `WorkerContext::$id`. It is not implemented
-here; the probe is the evidence, and the recipe belongs to the test composition,
-not to the engine. The probe database was dropped afterwards.
+The result on the whole non-Buggregator suite:
+
+```text
+Worker #1: 31 cases
+Worker #2: 38 cases
+Tests: 69, passed: 69, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 311
+```
+
+No `kaly_demo_app_test_r*` database remains after the run. The recipe lives in
+the test composition, not in kaly-tests: the engine supplies the contexts, the
+application owns the external state.
 
 ## Frictions
 
 ### Confirmed gaps, now addressed in the libraries
 
-- **Kaly 0.16.0**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
+- **Kaly 0.16.1**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
   bodies for typed `RequestInput` actions on any runtime. Before it, the
   framework documented JSON APIs and `RequestInput` but no SAPI filled the parsed
   body for JSON. The middleware is opt-in and routed, so 404/405 keep priority.
-- **kaly-tests 0.5.0**: `check()` integrates third-party assertions without
+  The patch keeps a non-seekable body readable through an injected PSR-17 stream
+  factory and refuses before consuming it when no factory is configured.
+- **kaly-tests 0.5.1**: `check()` integrates third-party assertions without
   exposing `Assertions::increment()`. The external validator no longer needs a
   placeholder assertion to avoid a risky case, and a broken validator stays an
   execution error.
@@ -327,7 +343,7 @@ Observed plans on the committed tree:
 
 Module dependencies are whole-module: a `Docs` change selects every `tests/Api`
 file, including `Pages.test.php`, which does not consume `Docs`. It is
-conservative and cheap here (28 API cases); per-file maps would be more precise
+conservative and cheap here (31 API cases); per-file maps would be more precise
 but would have to be maintained by hand.
 
 `--filter='contact validation error'` selects a single contract case; `--plan`
@@ -335,7 +351,7 @@ prints the same inventory without acquiring resources.
 
 ## Verification
 
-- `composer test`: 66 tests, 301 assertions (Mago analysis, Guard, Kaly lint and
+- `composer test`: 69 tests, 311 assertions (Mago analysis, Guard, Kaly lint and
   the full kaly-tests suite).
 - `composer test:buggregator`: 2 tests, 88 assertions.
 - Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json
@@ -343,7 +359,7 @@ prints the same inventory without acquiring resources.
   415, query string 400, `/api/docs` without `<script>`, `/api/openapi.yaml`
   3.1.
 - Docker `prod`: same statuses with `APP_DEBUG=false` and no debug trace; the
-  image contains `modules/Api/openapi.yaml`, Kaly 0.16.0 and
+  image contains `modules/Api/openapi.yaml`, Kaly 0.16.1 and
   `JsonBodyParser`, and excludes `league/openapi-psr7-validator`, `tests/` and
   `private/`.
 - CI: Stable Kaly, Candidate Kaly and Buggregator integration are green.

@@ -679,16 +679,16 @@
         },
         {
             "name": "lekoala/kaly",
-            "version": "0.16.0",
+            "version": "0.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "5a27560bfc6cddcf638032b76ea4bc5ef8d2364e"
+                "reference": "7b2148deccbf1893f0fc8ea8f804083ce415d96d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/5a27560bfc6cddcf638032b76ea4bc5ef8d2364e",
-                "reference": "5a27560bfc6cddcf638032b76ea4bc5ef8d2364e",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/7b2148deccbf1893f0fc8ea8f804083ce415d96d",
+                "reference": "7b2148deccbf1893f0fc8ea8f804083ce415d96d",
                 "shasum": ""
             },
             "require": {
@@ -770,9 +770,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly/issues",
-                "source": "https://github.com/lekoala/kaly/tree/0.16.0"
+                "source": "https://github.com/lekoala/kaly/tree/0.16.1"
             },
-            "time": "2026-12-02T14:49:09+00:00"
+            "time": "2026-12-02T15:12:14+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
@@ -4664,16 +4664,16 @@
         },
         {
             "name": "lekoala/kaly-tests",
-            "version": "0.5.0",
+            "version": "0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "69442d8dcbd562062361a4299cd1c1d6320eddad"
+                "reference": "7a68da25b52c53d19532039439ffdacc37b69ff4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/69442d8dcbd562062361a4299cd1c1d6320eddad",
-                "reference": "69442d8dcbd562062361a4299cd1c1d6320eddad",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/7a68da25b52c53d19532039439ffdacc37b69ff4",
+                "reference": "7a68da25b52c53d19532039439ffdacc37b69ff4",
                 "shasum": ""
             },
             "require": {
@@ -4721,9 +4721,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/0.5.0"
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.5.1"
             },
-            "time": "2026-12-02T14:50:10+00:00"
+            "time": "2026-12-02T15:10:57+00:00"
         },
         {
             "name": "marc-mabe/php-enum",

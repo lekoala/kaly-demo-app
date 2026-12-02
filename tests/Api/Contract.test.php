@@ -13,6 +13,56 @@ use function Kaly\Tests\expect;
 use function Kaly\Tests\expectResponse;
 use function Kaly\Tests\test;
 
+/**
+ * @param array<string,mixed> $overrides
+ * @return array<string,mixed>
+ */
+function apiPage(array $overrides = []): array
+{
+    return array_merge([
+        'slug' => 'about',
+        'title' => 'About this demo app',
+        'body' => '<p>Body</p>',
+        'updatedAt' => '2026-12-02T12:00:00+00:00',
+    ], $overrides);
+}
+
+/**
+ * @param array<string,mixed> $overrides
+ */
+function apiPageResponse(array $overrides = []): Response
+{
+    return new Response(
+        200,
+        ['Content-Type' => 'application/json'],
+        json_encode(apiPage($overrides), JSON_THROW_ON_ERROR),
+    );
+}
+
+/**
+ * @param array<string,mixed> $overrides
+ * @return array<string,mixed>
+ */
+function apiProblem(array $overrides = []): array
+{
+    return array_merge([
+        'type' => 'about:blank',
+        'title' => 'Unprocessable Content',
+        'status' => 422,
+        'errors' => [
+            ['field' => null, 'code' => 'global', 'message' => 'Global failure'],
+        ],
+    ], $overrides);
+}
+
+/**
+ * @param array<string,mixed> $body
+ */
+function apiJsonResponse(array $body, int $status = 200, string $type = 'application/json'): Response
+{
+    return new Response($status, ['Content-Type' => $type], json_encode($body, JSON_THROW_ON_ERROR));
+}
+
 return [
     test('a documented response matches the contract', function (
         Witness $witness,
@@ -110,6 +160,21 @@ return [
             'address' => '/api/v1/contact',
             'validateRequest' => false,
         ])
+        ->withNamed('contact with a null phone', [
+            'method' => 'POST',
+            'path' => '/api/v1/contact',
+            'options' => [
+                'json' => [
+                    'name' => 'Ada',
+                    'email' => 'ada@example.test',
+                    'message' => 'I would like to know more about this demo app.',
+                    'phone' => null,
+                ],
+            ],
+            'status' => 202,
+            'address' => '/api/v1/contact',
+            'validateRequest' => true,
+        ])
         ->withNamed('contract document', [
             'method' => 'GET',
             'path' => '/api/openapi.yaml',
@@ -157,6 +222,47 @@ return [
 
         expect(static function () use ($contract, $response): void {
             $contract->assertResponse('/api/v1/pages/{slug}', 'GET', $response);
+        })->toThrow(CheckFailure::class);
+    }),
+
+    test('the contract checks each page property independently', function (ApiContract $contract): void {
+        check('a valid page', static function () use ($contract): void {
+            $contract->assertResponse('/api/v1/pages/{slug}', 'GET', apiPageResponse());
+        });
+
+        expect(static function () use ($contract): void {
+            $contract->assertResponse('/api/v1/pages/{slug}', 'GET', apiPageResponse(['slug' => 1]));
+        })->toThrow(CheckFailure::class);
+
+        expect(static function () use ($contract): void {
+            $contract->assertResponse('/api/v1/pages/{slug}', 'GET', apiPageResponse(['updatedAt' => 'yesterday']));
+        })->toThrow(CheckFailure::class);
+
+        $missingTitle = apiPage();
+        unset($missingTitle['title']);
+        expect(static function () use ($contract, $missingTitle): void {
+            $contract->assertResponse('/api/v1/pages/{slug}', 'GET', apiJsonResponse($missingTitle));
+        })->toThrow(CheckFailure::class);
+    }),
+
+    test('the contract checks the nullable problem field', function (ApiContract $contract): void {
+        check('field null is accepted', static function () use ($contract): void {
+            $contract->assertResponse(
+                '/api/v1/contact',
+                'POST',
+                apiJsonResponse(apiProblem(), 422, 'application/problem+json'),
+            );
+        });
+
+        expect(static function () use ($contract): void {
+            $problem = apiProblem([
+                'errors' => [['field' => 42, 'code' => 'global', 'message' => 'Global failure']],
+            ]);
+            $contract->assertResponse(
+                '/api/v1/contact',
+                'POST',
+                apiJsonResponse($problem, 422, 'application/problem+json'),
+            );
         })->toThrow(CheckFailure::class);
     }),
 ];

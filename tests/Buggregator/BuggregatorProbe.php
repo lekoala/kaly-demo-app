@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Buggregator;
 
+use App\Infrastructure\DatabaseConfig;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
 use JsonException;
 use Kaly\Core\App;
+use Kaly\Di\Definitions;
 use Kaly\Di\Injector;
 use Kaly\Ex;
 use Kaly\Tasks\Connection\DoctrineConnection;
@@ -96,6 +98,9 @@ final readonly class BuggregatorProbe
 
             /** @var App $app */
             $app = require dirname(__DIR__, 2) . '/bootstrap.php';
+            $app->configure(static function (Definitions $di) use ($database): void {
+                $di->set(DatabaseConfig::class, new DatabaseConfig($database->url()));
+            });
             $app->boot();
 
             $hub = SentrySdk::getCurrentHub();

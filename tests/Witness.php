@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Infrastructure\DatabaseConfig;
 use App\Notifications\CrmNotifier;
 use App\Notifications\SmsSender;
 use App\Tests\Support\RecordingCrmNotifier;
@@ -57,7 +58,11 @@ final readonly class Witness
 
         /** @var App $app */
         $app = require dirname(__DIR__) . '/bootstrap.php';
-        $app->configure(static function (Definitions $di) use ($mailer, $sms, $crm): void {
+        $app->configure(static function (Definitions $di) use ($mailer, $sms, $crm, $database): void {
+            // The application reads DATABASE_URL at the composition root; the
+            // worker-specific database is injected here instead of mutating
+            // the process environment.
+            $di->set(DatabaseConfig::class, new DatabaseConfig($database->url()));
             $di->rebind(MailerInterface::class, $mailer);
             $di->rebind(SmsSender::class, $sms);
             $di->rebind(CrmNotifier::class, $crm);
