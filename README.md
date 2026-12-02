@@ -17,7 +17,7 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 - `lekoala/kaly` 0.14, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
-- `lekoala/kaly-tests` 0.3, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.4, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 
 `kaly-mago` is consumed from the released `0.3` line for this integration.
 
@@ -151,7 +151,8 @@ definitions, and `tests/resources.php` composes the environment. `Witness` boots
 the real application once per case, resets the database, and exposes the
 in-process `TestClient`, the real container and the recording mailer. The
 `TestDatabase` resource is worker-scoped: the schema, migrations and seed run
-once per kaly-tests worker.
+once per kaly-tests worker. Response checks use the optional `expectResponse()`
+surface from kaly-tests for exact status, header and body assertions.
 
 **Database reset strategy.** One migration run per worker, then a
 truncate-and-seed before every test. Transaction rollback is deliberately not
@@ -179,8 +180,14 @@ composer test:plan           # print the selection without running
 `modules/Pages` selects `tests/Pages` and `tests/Docs/Routing.test.php` because
 Docs uses `PageUrlGenerator`. `modules/Docs` selects `tests/Docs`. Changes under
 `src/`, `templates/` or `migrations/` intentionally force a full run: those
-paths cross module boundaries. kaly-tests 0.3 selects tests; it does not cache
-successful runs. Durable validation remains a separate experiment.
+paths cross module boundaries.
+
+`kaly-tests` 0.4 selects tests; it still does not cache successful runs. The
+0.4 line adds the opt-in portable validation evidence spike (`reusable()`,
+`--write-evidence`, `--reuse-from`), but no case here is marked reusable: every
+case boots the application and mutates PostgreSQL, while the database, mailer
+and worker effects are outside the evidence fingerprint. Reusing such a case
+would claim an equivalence the suite cannot prove.
 
 The composition uses one disposable test database, so the suite runs
 sequentially (`--workers=1`, the default). Per-worker databases or schemas are a

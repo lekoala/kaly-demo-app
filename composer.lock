@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1f533c427b964c1ad9c26161d7612be7",
+    "content-hash": "2d9594c59b5e66ccc54968b92bae2574",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -3007,16 +3007,16 @@
         },
         {
             "name": "lekoala/kaly-tests",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "50c6e07003373f99176f0e3d70e7e211d79f7961"
+                "reference": "a7d29b132fd2b80dbe92d1eec5eec42ce5002ccf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/50c6e07003373f99176f0e3d70e7e211d79f7961",
-                "reference": "50c6e07003373f99176f0e3d70e7e211d79f7961",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/a7d29b132fd2b80dbe92d1eec5eec42ce5002ccf",
+                "reference": "a7d29b132fd2b80dbe92d1eec5eec42ce5002ccf",
                 "shasum": ""
             },
             "require": {
@@ -3024,7 +3024,12 @@
                 "php": "^8.3"
             },
             "require-dev": {
-                "carthage-software/mago": "1.61.0"
+                "carthage-software/mago": "1.61.0",
+                "nyholm/psr7": "^1.8",
+                "psr/http-message": "^2.0"
+            },
+            "suggest": {
+                "psr/http-message": "Required only when using expectResponse() with PSR-7 responses"
             },
             "bin": [
                 "bin/kaly-tests"
@@ -3058,9 +3063,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/0.3.0"
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.4.0"
             },
-            "time": "2026-11-30T15:38:55+00:00"
+            "time": "2026-12-02T08:00:53+00:00"
         },
         {
             "name": "revolt/event-loop",

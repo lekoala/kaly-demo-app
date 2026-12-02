@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Tests\Witness;
 
 use function Kaly\Tests\expect;
+use function Kaly\Tests\expectResponse;
 use function Kaly\Tests\test;
 
 return [
@@ -35,8 +36,9 @@ return [
             'maxRedirects' => 2,
         ])->response();
 
-        expect($response->getStatusCode())->toBe(200);
-        expect((string) $response->getBody())->toContain('Message sent');
+        expectResponse($response, 'replayed canonical redirect')
+            ->toHaveStatus(200)
+            ->toHaveBodyContaining('Message sent');
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(1);
     }),
 

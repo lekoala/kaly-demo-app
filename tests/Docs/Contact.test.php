@@ -13,6 +13,7 @@ use Kaly\Task\TaskDispatcher;
 use Symfony\Component\Mime\Email;
 
 use function Kaly\Tests\expect;
+use function Kaly\Tests\expectResponse;
 use function Kaly\Tests\test;
 
 return [
@@ -25,8 +26,7 @@ return [
             ],
         ])->response();
 
-        expect($response->getStatusCode())->toBe(303);
-        expect($response->getHeaderLine('Location'))->toBe('/docs/contact/sent');
+        expectResponse($response, 'contact submission')->toHaveStatus(303)->toHaveLocation('/docs/contact/sent');
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(1);
 
         expect($witness->connection->fetchOne('SELECT queue FROM kaly_tasks'))->toBe('contact');
@@ -120,9 +120,8 @@ return [
             new Kaly\Clock\FrozenClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')),
         );
 
-        expect(static fn(): string => $useCase(
-            new ContactInput('Ada', 'ada@example.test', 'This must not survive.'),
-        ))->toThrow(RuntimeException::class);
+        expect(static fn(): string => $useCase(new ContactInput('Ada', 'ada@example.test', 'This must not survive.')))
+            ->toThrow(RuntimeException::class);
 
         // The message insert and the task dispatch share one transaction.
         expect($repository->count())->toBe(0);

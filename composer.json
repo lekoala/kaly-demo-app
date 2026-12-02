@@ -19,7 +19,7 @@
     "require-dev": {
         "carthage-software/mago": "^1.62",
         "lekoala/kaly-mago": "^0.3",
-        "lekoala/kaly-tests": "^0.3"
+        "lekoala/kaly-tests": "^0.4"
     },
     "autoload": {
         "psr-4": {
