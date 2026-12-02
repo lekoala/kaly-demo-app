@@ -1,4 +1,4 @@
-# Kaly Witness
+# Kaly Demo App
 
 A small application that proves Kaly can be used from the outside.
 
