@@ -104,6 +104,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
         $profilerEndpoint,
         Env::getFloat('PROFILER_SAMPLE_RATE', 0.1),
         (string) Env::get('PROFILER_CLOCK', 'wall'),
+        (string) Env::get('BUGGREGATOR_PROJECT', ''),
     );
     $di->set(Profiler::class, $profiler);
     if ($profilerEndpoint !== '') {

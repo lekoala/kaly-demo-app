@@ -9,7 +9,7 @@ use LogicException;
 
 final class ProfilerFactory
 {
-    public static function create(string $endpoint, float $sampleRate, string $clock): Profiler
+    public static function create(string $endpoint, float $sampleRate, string $clock, string $project = ''): Profiler
     {
         if ($endpoint === '') {
             return new NoopProfiler();
@@ -25,6 +25,6 @@ final class ProfilerFactory
             );
         }
 
-        return new TrapProfiler($endpoint, $sampleRate, $clock);
+        return new TrapProfiler($endpoint, $sampleRate, $clock, $project);
     }
 }

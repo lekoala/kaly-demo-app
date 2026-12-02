@@ -21,6 +21,7 @@ final readonly class TrapProfiler implements Profiler
         private string $endpoint,
         private float $sampleRate = 0.1,
         private string $clock = 'wall',
+        private string $project = '',
     ) {}
 
     /**
@@ -35,7 +36,11 @@ final readonly class TrapProfiler implements Profiler
             ->name($name)
             ->tags($tags)
             ->sample($this->sampleRate)
-            ->toServer($this->endpoint, Format::XHProf)
+            ->toServer(
+                $this->endpoint,
+                Format::XHProf,
+                $this->project !== '' ? ['X-Buggregator-Project' => $this->project] : [],
+            )
             ->run($callback);
     }
 }
