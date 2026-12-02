@@ -2959,12 +2959,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-mago.git",
-                "reference": "a427b85cf7770490cdae0d2d85d8de9e7f78fb1d"
+                "reference": "d3175d5ca45b06d170ca3055205a40959b0cb169"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/a427b85cf7770490cdae0d2d85d8de9e7f78fb1d",
-                "reference": "a427b85cf7770490cdae0d2d85d8de9e7f78fb1d",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/d3175d5ca45b06d170ca3055205a40959b0cb169",
+                "reference": "d3175d5ca45b06d170ca3055205a40959b0cb169",
                 "shasum": ""
             },
             "require": {
@@ -2998,12 +2998,12 @@
             "license": [
                 "MIT"
             ],
-            "description": "Opinionated static analysis and architectural rules for PHP applications, with first-class Kaly support",
+            "description": "Opinionated static analysis and lint rules for PHP applications, with first-class Kaly support",
             "support": {
                 "source": "https://github.com/lekoala/kaly-mago/tree/feat/rules-pr1",
                 "issues": "https://github.com/lekoala/kaly-mago/issues"
             },
-            "time": "2026-12-02T04:47:56+00:00"
+            "time": "2026-12-02T04:48:55+00:00"
         },
         {
             "name": "lekoala/kaly-tests",
