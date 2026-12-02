@@ -16,7 +16,7 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 - PHP 8.4, PostgreSQL 18
 - `lekoala/kaly` 0.15, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
-- Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
+- Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
 - `lekoala/kaly-tests` 0.4, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
