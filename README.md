@@ -14,10 +14,10 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 ## Stack
 
 - PHP 8.4, PostgreSQL 18
-- `lekoala/kaly` 0.7, `lekoala/kaly-tasks` 0.6
+- `lekoala/kaly` 0.14, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
-- Symfony Mailer, Twig, Nyholm PSR-7
-- PHPUnit 12, PHPStan
+- Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
+- `lekoala/kaly-tests` 0.3, Mago 1.62 (analysis and Guard)
 
 ## Modules
 
@@ -86,6 +86,18 @@ Environment defaults live in `.env`; `.env.local` overrides them (and is
 ignored by Git). `DATABASE_URL` and `MAILER_DSN` are the two values to change
 for a real deployment.
 
+Scalar configuration follows the constructor names through
+`Definitions::parametersFromEnv()`:
+
+| Object | Prefix | Variables |
+| --- | --- | --- |
+| `DatabaseConfig` | `DATABASE` | `DATABASE_URL` |
+| `MailerConfig` | `MAILER` | `MAILER_DSN`, `MAILER_FROM` |
+| `WorkerConfig` | `WORKER` | `WORKER_QUEUES`, `WORKER_LEASE_SECONDS`, `WORKER_TASK_TIMEOUT_SECONDS`, `WORKER_IDLE_SLEEP_MS`, `WORKER_STOP_WHEN_EMPTY` |
+
+Units are part of the name where the value has one. `WORKER_QUEUES` is a list,
+so it is supplied explicitly; `EnvParameters` deliberately ignores arrays.
+
 ## Tasks and mail
 
 A contact submission is one transaction:
@@ -132,7 +144,14 @@ The suite covers:
   a mail failure, and deduplication;
 - the schema and the seed.
 
-**Database reset strategy.** One migration run per PHPUnit process, then a
+The suite is defined with `kaly-tests`: each `.test.php` file returns test
+definitions, and `tests/resources.php` composes the environment. `Witness` boots
+the real application once per case, resets the database, and exposes the
+in-process `TestClient`, the real container and the recording mailer. The
+`TestDatabase` resource is worker-scoped: the schema, migrations and seed run
+once per kaly-tests worker.
+
+**Database reset strategy.** One migration run per worker, then a
 truncate-and-seed before every test. Transaction rollback is deliberately not
 used: an HTTP request commits, the worker opens another connection, and a
 mailer or any external effect is outside the transaction. A rollback would
@@ -140,10 +159,30 @@ only pretend to reset those.
 
 Route tables compile on first use, per module. The witness reaches every table
 it declares, but it does not claim that a table nobody reaches was validated:
-`TableCompilationTest` proves the detection itself on invalid declarations.
+`tests/Application/TableCompilation.test.php` proves the detection itself on
+invalid declarations.
 
-The test database is `kaly_witness_test`. The bootstrap creates it if missing;
-Docker's init script also creates it on first start.
+The test database is `kaly_witness_test`. `tests/bootstrap.php` sets the
+environment explicitly (including `IGNORE_DOT_ENV=1`), so `.env.local` cannot
+change a test result. Docker's init script also creates the database on first
+start.
+
+**Selection.** `tests/selection.php` maps source paths to test directories:
+
+```bash
+composer test:changed        # select from the working tree
+composer test:plan           # print the selection without running
+```
+
+`modules/Pages` selects `tests/Pages` and `tests/Docs` because Docs uses
+`PageUrlGenerator`. `modules/Docs` selects `tests/Docs`. Changes under `src/`,
+`templates/` or `migrations/` intentionally force a full run: those paths cross
+module boundaries. kaly-tests 0.3 selects tests; it does not cache successful
+runs. Durable validation remains a separate experiment.
+
+**Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
+module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
+`Pages` and application infrastructure. Both run in `composer test`.
 
 ## Migrations
 
@@ -182,8 +221,10 @@ worker after a deployment (its process is crash-only by design).
 - **candidate** checks out `lekoala/kaly` at `master` (or a `workflow_dispatch`
   ref), installs it as `dev-master`, then verifies the commit Composer
   recorded in `composer.lock` (`source.reference`) against the checkout's SHA
-  with `bin/verify-installed-kaly.php`. The test suite then runs against that
-  exact commit.
+  with `bin/verify-installed-kaly.php`.
+
+Both jobs run `composer test`: Mago analysis, the Guard perimeter, then the
+kaly-tests suite.
 
 The verification is the point: `composer show` can display a version while a
 path/dist cache serves another tree. `source.reference` is what will be built.
