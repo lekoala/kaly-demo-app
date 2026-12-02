@@ -265,6 +265,10 @@ kaly_demo_app_test_r<runId>_w<workerId>
   database before rethrowing;
 - the original DSN query string is preserved (`sslmode`,
   `application_name`, timeouts, and any other connection option);
+- a `dbname` query option is refused, and the resolved DBAL `dbname` is
+  asserted equal to the owned name before creation: DBAL merges query options
+  after path parameters, so a `?dbname=other` could otherwise bypass the
+  worker isolation;
 - `Witness` and `BuggregatorProbe` inject the worker URL through
   `DatabaseConfig` instead of mutating the process environment.
 
@@ -275,9 +279,9 @@ probes create distinct databases, migrate them in parallel and clean both up.
 The result on the whole non-Buggregator suite:
 
 ```text
-Worker #1: 16 cases
-Worker #2: 57 cases
-Tests: 73, passed: 73, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 337
+Worker #1: 40 cases
+Worker #2: 34 cases
+Tests: 74, passed: 74, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 338
 ```
 
 No `kaly_demo_app_test_r*` database remains after the run. Two concurrent
@@ -292,7 +296,7 @@ in kaly-tests without adding a PostgreSQL dependency.
 
 ### Confirmed gaps, now addressed in the libraries
 
-- **Kaly 0.17.0**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
+- **Kaly 0.17.1**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
   bodies for typed `RequestInput` actions on any runtime. Before it, the
   framework documented JSON APIs and `RequestInput` but no SAPI filled the parsed
   body for JSON. The middleware is opt-in and routed, so 404/405 keep priority.
@@ -369,7 +373,7 @@ prints the same inventory without acquiring resources.
 
 ## Verification
 
-- `composer test`: 73 tests, 337 assertions (Mago analysis, Guard, Kaly lint and
+- `composer test`: 74 tests, 338 assertions (Mago analysis, Guard, Kaly lint and
   the full kaly-tests suite).
 - `composer test:buggregator`: 2 tests, 88 assertions.
 - Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json
@@ -377,7 +381,7 @@ prints the same inventory without acquiring resources.
   415, query string 400, `/api/docs` without `<script>`, `/api/openapi.yaml`
   3.1.
 - Docker `prod`: same statuses with `APP_DEBUG=false` and no debug trace; the
-  image contains `modules/Api/openapi.yaml`, Kaly 0.17.0 and
+  image contains `modules/Api/openapi.yaml`, Kaly 0.17.1 and
   `JsonBodyParser`, and excludes `league/openapi-psr7-validator`, `tests/` and
   `private/`.
 - CI: Stable Kaly, Candidate Kaly and Buggregator integration are green.

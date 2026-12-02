@@ -33,6 +33,13 @@ return [
         expect($url)->toContain('/' . $name . '?sslmode=require&application_name=probe');
     }),
 
+    test('a dbname query option cannot override the worker database', function (): void {
+        expect(static fn(): string => TestDatabase::withDatabaseName(
+            'postgresql://kaly:kaly@127.0.0.1:55433/base?dbname=other',
+            'kaly_demo_app_test_r0000000000000000_w1',
+        ))->toThrow(RuntimeException::class, 'dbname');
+    }),
+
     test('a database name that already exists is not reused or dropped', function (): void {
         $runId = 'own' . bin2hex(random_bytes(5));
         $context = new WorkerContext(new RunContext($runId, 'database-ownership', 1), 3, databaseTestPid());

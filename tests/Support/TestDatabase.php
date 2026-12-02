@@ -40,8 +40,19 @@ final readonly class TestDatabase
     public static function prepare(WorkerContext $context): self
     {
         $base = Env::getString('DATABASE_URL', DatabaseConfig::DEFAULT_URL);
+        self::assertNoDatabaseOverride($base);
         $name = self::databaseName($base, $context->run->id, $context->id);
         $url = self::withDatabaseName($base, $name);
+
+        // DBAL merges query options after the path parameters. A dbname in
+        // the options would silently target another database than the one
+        // this resource creates and owns. Verify the resolved target before
+        // any destructive step.
+        $parameters = Database::parameters($url);
+        if (($parameters['dbname'] ?? null) !== $name) {
+            throw new RuntimeException('The test database DSN does not target the expected database');
+        }
+
         $created = false;
 
         try {
@@ -115,6 +126,8 @@ final readonly class TestDatabase
 
     public static function withDatabaseName(string $base, string $name): string
     {
+        self::assertNoDatabaseOverride($base);
+
         $parts = parse_url($base);
         if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
             throw new RuntimeException('DATABASE_URL is not a valid URL');
@@ -149,6 +162,22 @@ final readonly class TestDatabase
             return $admin->fetchOne('SELECT 1 FROM pg_database WHERE datname = ?', [$name]) !== false;
         } finally {
             $admin->close();
+        }
+    }
+
+    private static function assertNoDatabaseOverride(string $url): void
+    {
+        $parts = parse_url($url);
+        if ($parts === false || !isset($parts['query'])) {
+            return;
+        }
+
+        $query = [];
+        parse_str($parts['query'], $query);
+        if (array_key_exists('dbname', $query)) {
+            throw new RuntimeException(
+                'DATABASE_URL must not set dbname in its query options; the worker name is authoritative',
+            );
         }
     }
 

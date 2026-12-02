@@ -679,16 +679,16 @@
         },
         {
             "name": "lekoala/kaly",
-            "version": "0.17.0",
+            "version": "0.17.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "bf4fd46485f7612d97e96bea67b961f582bde4db"
+                "reference": "2505a00500c1fcf814f57bfcd8114422cf2dac66"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/bf4fd46485f7612d97e96bea67b961f582bde4db",
-                "reference": "bf4fd46485f7612d97e96bea67b961f582bde4db",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/2505a00500c1fcf814f57bfcd8114422cf2dac66",
+                "reference": "2505a00500c1fcf814f57bfcd8114422cf2dac66",
                 "shasum": ""
             },
             "require": {
@@ -770,9 +770,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly/issues",
-                "source": "https://github.com/lekoala/kaly/tree/0.17.0"
+                "source": "https://github.com/lekoala/kaly/tree/0.17.1"
             },
-            "time": "2026-12-02T16:32:01+00:00"
+            "time": "2026-12-02T16:53:19+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
