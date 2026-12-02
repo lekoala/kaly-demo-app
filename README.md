@@ -19,6 +19,9 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
 - `lekoala/kaly-tests` 0.3, `lekoala/kaly-mago` (lint rules), Mago 1.62 (analysis and Guard)
 
+`kaly-mago` is consumed from its `feat/rules-pr1` branch for this integration;
+switch the constraint to the released 0.2 line after that pull request merges.
+
 ## Modules
 
 ```
