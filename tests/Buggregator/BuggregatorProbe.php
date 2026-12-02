@@ -205,7 +205,7 @@ final readonly class BuggregatorProbe
      * @param callable(list<array<string, mixed>>): bool $predicate
      * @return list<array<string, mixed>>
      */
-    public function waitForEvents(callable $predicate, float $timeout = 5.0): array
+    public function waitForEvents(callable $predicate, float $timeout = 15.0): array
     {
         $deadline = microtime(true) + $timeout;
         do {
@@ -223,7 +223,7 @@ final readonly class BuggregatorProbe
      * @param callable(list<array<string, mixed>>): bool $predicate
      * @return list<array<string, mixed>>
      */
-    public function waitForExceptions(callable $predicate, float $timeout = 5.0): array
+    public function waitForExceptions(callable $predicate, float $timeout = 15.0): array
     {
         $deadline = microtime(true) + $timeout;
         do {
@@ -243,7 +243,7 @@ final readonly class BuggregatorProbe
      * @param callable(array<string, mixed>): bool $predicate
      * @return array<string, mixed>
      */
-    public function waitFor(string $path, callable $predicate, float $timeout = 5.0): array
+    public function waitFor(string $path, callable $predicate, float $timeout = 15.0): array
     {
         $deadline = microtime(true) + $timeout;
         do {

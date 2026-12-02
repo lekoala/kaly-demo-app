@@ -141,20 +141,23 @@ jobs:
           --health-timeout 3s
           --health-retries 20
 
-      buggregator:
-        image: ghcr.io/buggregator/server:2.17.1
-        env:
-          UPDATE_CHECK_ENABLED: "false"
-        ports:
-          - 18000:8000
-          - 11025:1025
-          - 19913:9913
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Start Buggregator
+        run: |
+          docker run -d --name buggregator \
+            -e UPDATE_CHECK_ENABLED=false \
+            -p 18000:8000 \
+            -p 11025:1025 \
+            -p 19913:9913 \
+            -p 18080:8080 \
+            -p 19912:9912 \
+            -v "$PWD/buggregator.yaml:/buggregator.yaml:ro" \
+            ghcr.io/buggregator/server:2.17.1
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -186,3 +189,7 @@ jobs:
           BUGGREGATOR_MONOLOG: 127.0.0.1:19913
           BUGGREGATOR_PROJECT: kaly-witness
         run: composer test:buggregator
+
+      - name: Buggregator logs
+        if: failure()
+        run: docker logs buggregator || true
