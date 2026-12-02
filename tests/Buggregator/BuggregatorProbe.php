@@ -215,6 +215,23 @@ final readonly class BuggregatorProbe
     }
 
     /**
+     * Render the contact form to obtain a session-bound CSRF token.
+     *
+     * The probe client keeps the session cookie, exactly like a browser, so
+     * the same booted application can accept the next POST.
+     */
+    public function csrfToken(): string
+    {
+        $body = (string) $this->client->request('GET', '/docs/contact')->response()->getBody();
+        $matches = [];
+        if (preg_match('/name="_csrf"[^>]*value="([^"]*)"/', $body, $matches) !== 1) {
+            throw new RuntimeException('The contact form has no CSRF token.');
+        }
+
+        return html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function events(): array

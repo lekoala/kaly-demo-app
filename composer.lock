@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1a8dc3c96e1d9bb82ac29f1e768d1615",
+    "content-hash": "ec11b41f8d3cf84c0538b54dd9315055",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -889,6 +889,66 @@
                 "source": "https://github.com/lekoala/kaly-di/tree/0.6.1"
             },
             "time": "2026-11-28T17:44:26+00:00"
+        },
+        {
+            "name": "lekoala/kaly-forms",
+            "version": "0.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-forms.git",
+                "reference": "8c321de441eddd9d6a2d07777b86d495d069b53c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-forms/zipball/8c321de441eddd9d6a2d07777b86d495d069b53c",
+                "reference": "8c321de441eddd9d6a2d07777b86d495d069b53c",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.50",
+                "latte/latte": "^3.1",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12",
+                "twig/twig": "^3.30"
+            },
+            "suggest": {
+                "latte/latte": "Idiomatic Latte output through Kaly\\Forms\\Bridge\\Latte\\FormExtension",
+                "twig/twig": "Idiomatic Twig output through Kaly\\Forms\\Bridge\\Twig\\FormExtension, including a safe {{ form }}"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Forms\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Small framework-independent server-first forms DSL with progressive enhancement metadata",
+            "homepage": "https://github.com/lekoala/kaly-forms",
+            "keywords": [
+                "Forms",
+                "framework-independent",
+                "html",
+                "progressive-enhancement",
+                "server-side-rendering"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-forms/issues",
+                "source": "https://github.com/lekoala/kaly-forms"
+            },
+            "time": "2026-10-11T08:04:10+00:00"
         },
         {
             "name": "lekoala/kaly-tasks",

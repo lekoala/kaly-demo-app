@@ -1,0 +1,22 @@
+/*
+ * Application-level tuning on top of the vendored Actual CSS bundle.
+ *
+ * The CSS framework owns the components; this file only states page policy:
+ * the readable measure, the page landmarks and the contact form width.
+ */
+:root {
+  --center-size: 46rem;
+}
+
+.site-header {
+  padding-block: var(--space-20);
+}
+
+.site-footer {
+  padding-block: var(--space-40);
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+.contact-form {
+  max-inline-size: 34rem;
+}

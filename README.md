@@ -16,8 +16,10 @@ package: it is not published on Packagist and is meant to be cloned and run.
 
 - PHP 8.4, PostgreSQL 18
 - `lekoala/kaly` 0.15.1, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
+- `lekoala/kaly-forms` 0.2 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
+- Actual CSS 0.22.0, vendored as local assets, for the page and form theme
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
 - `lekoala/kaly-tests` 0.4, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
@@ -38,7 +40,7 @@ modules/
     config.php              declares the repository convention
     routes.php              route table and /help claim
     src/Controller/         docs, contact and help controllers
-    src/Contact/            input, message, repository, use case
+    src/Contact/            input, form definition, message, repository, use case
     src/Task/               the persistable acknowledgement task
     templates/
 ```
@@ -131,6 +133,31 @@ under a supervisor (systemd, supervisord, a container restart policy); it
 recycles itself after `WORKER_*` limits. `deploy/kaly-demo-app-worker.service`
 is a systemd example.
 
+## Forms and presentation
+
+The contact form is the reference composition for `lekoala/kaly-forms`:
+
+- `ContactInput` remains the authoritative request schema and validation;
+- `Docs\Contact\ContactForm` owns fields, labels and HTML hints, never CSS;
+- `ContactController` uses `InputMapper::mapResult()` so an invalid submission
+  is answered with 400 or 422 and the same form re-rendered with its values and
+  errors;
+- a valid submission still runs `SubmitContactMessage` and redirects with 303;
+- `App\Forms\FormErrors` is the only bridge from Kaly `Violation` to
+  `Kaly\Forms\FormError`, using Kaly's own message resolver;
+- `CsrfMiddleware` protects the module and `ContactForm` carries the hidden
+  `_csrf` field.
+
+`App\Forms\ActualTheme` maps `kaly-forms` render roles to documented Actual CSS
+classes, and `bootstrap.php` installs it as a `RenderProfile`. The form
+definition does not know the design system. Actual CSS 0.22.0 is vendored under
+`public/assets/vendor/actual-css/0.22.0/`; `public/assets/app.css` only adds
+page policy. The page works without JavaScript and follows the visitor's
+light/dark preference.
+
+The integration decisions, the mapping and the frictions found are documented
+in [`docs/forms.md`](docs/forms.md).
+
 ## Tests
 
 ```bash
@@ -148,6 +175,8 @@ The suite covers:
   Fibers on the same boot;
 - contact validation, transactional storage, real worker execution, retry after
   a delivery failure, optional SMS and CRM notification, and deduplication;
+- the kaly-forms definition, re-rendered values and errors, mapping versus
+  validation statuses, CSRF rejection, escaping and request isolation;
 - the schema and the seed.
 
 The suite is defined with `kaly-tests`: each `.test.php` file returns test

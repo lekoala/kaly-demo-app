@@ -21,6 +21,7 @@ return [
 
             $response = $probe->client->request('POST', '/docs/contact', [
                 'form' => [
+                    '_csrf' => $probe->csrfToken(),
                     'name' => 'Ada',
                     'email' => $email,
                     'phone' => '+32 470 12 34 56',

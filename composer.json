@@ -1,6 +1,6 @@
 {
     "name": "lekoala/kaly-demo-app",
-    "description": "Reference application for Kaly: modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-tasks, kaly-tpl, kaly-tests and kaly-mago",
+    "description": "Reference application for Kaly: modules, PostgreSQL, Doctrine DBAL and Migrations, kaly-forms, kaly-tasks, kaly-tpl, kaly-tests and kaly-mago",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -11,6 +11,7 @@
         "doctrine/migrations": "^3.9",
         "lekoala/kaly": "^0.15",
         "lekoala/kaly-di": "^0.6",
+        "lekoala/kaly-forms": "^0.2",
         "lekoala/kaly-tasks": "^0.8",
         "lekoala/kaly-tpl": "^0.6",
         "monolog/monolog": "^3.13",

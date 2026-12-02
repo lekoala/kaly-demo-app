@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Forms\ActualTheme;
 use App\Infrastructure\Database;
 use App\Infrastructure\DatabaseConfig;
 use App\Infrastructure\DbalUnitOfWork;
@@ -29,6 +30,10 @@ use Docs\Task\SendContactAcknowledgement;
 use Doctrine\DBAL\Connection;
 use Kaly\Core\App;
 use Kaly\Di\Definitions;
+use Kaly\Forms\Fields;
+use Kaly\Forms\FormFactory;
+use Kaly\Forms\Render\NodeRendererRegistry;
+use Kaly\Forms\Render\RenderProfile;
 use Kaly\Task\ScheduledTaskDispatcher;
 use Kaly\Task\TaskDispatcher;
 use Kaly\Tasks\Connection\DoctrineConnection;
@@ -184,6 +189,14 @@ $app->configure(static function (Definitions $di) use ($app): void {
 
     $di->set(ViewEngine::class, new ViewEngine(__DIR__ . '/templates'));
     $di->bind(RendererInterface::class, KalyTplRenderer::class);
+
+    // Form presentation is an environment decision: Actual CSS is a theme and
+    // a render profile, never a dependency of a form definition.
+    $di->set(
+        FormFactory::class,
+        new FormFactory(profile: new RenderProfile(new ActualTheme(), NodeRendererRegistry::defaults())),
+    );
+    $di->set(Fields::class, new Fields());
 
     $di->set(TaskRegistry::class, static fn(): TaskRegistry => new TaskRegistry()->register(
         'contact.acknowledge',

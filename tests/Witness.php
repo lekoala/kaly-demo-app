@@ -78,6 +78,23 @@ final readonly class Witness
     }
 
     /**
+     * Read the masked CSRF token the contact form rendered.
+     *
+     * The test client keeps the session cookie, so the token stays valid for
+     * the next POST from the same Witness.
+     */
+    public function csrfToken(string $path = '/docs/contact'): string
+    {
+        $body = $this->body($path);
+        $matches = [];
+        if (preg_match('/name="_csrf"[^>]*value="([^"]*)"/', $body, $matches) !== 1) {
+            throw new \RuntimeException("No CSRF token found on {$path}");
+        }
+
+        return html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
      * Run one real worker cycle on its own connection.
      *
      * The worker lives in the test process so the recording mailer is

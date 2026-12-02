@@ -10,5 +10,7 @@ $v->layout('layout');
 $v->title('Message sent — Docs');
 ?>
 <h1>Message sent</h1>
-<p>Your message is stored. An acknowledgement is queued; the worker sends it.</p>
+<div class="alert success" role="status">
+    Your message is stored. An acknowledgement is queued; the worker sends it.
+</div>
 <p><a href="<?= $v->url($url('docs:index')) ?>">Back to the docs</a></p>

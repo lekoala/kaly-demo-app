@@ -8,28 +8,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $v->e($v->title() ?: 'Kaly Demo App') ?></title>
-    <style>
-        body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; color: #1c1c1c; }
-        nav { display: flex; gap: 1rem; border-bottom: 1px solid #ddd; padding-bottom: .75rem; margin-bottom: 2rem; }
-        nav a { color: #0645ad; text-decoration: none; }
-        h1 { line-height: 1.15; }
-        code { background: #f3f3f3; padding: .1rem .25rem; }
-        .muted { color: #666; font-size: .9rem; }
-        form { display: grid; gap: .75rem; max-width: 30rem; }
-        input, textarea, button { font: inherit; padding: .5rem; }
-        button { cursor: pointer; }
-    </style>
+    <link rel="stylesheet" href="/assets/vendor/actual-css/0.22.0/actual.full.min.css">
+    <link rel="stylesheet" href="/assets/app.css">
 </head>
-<body>
-<nav>
-    <a href="/">Home</a>
-    <a href="/about">About</a>
-    <a href="<?= $v->url($url('docs:index')) ?>">Docs</a>
-    <a href="<?= $v->url($url('docs:help')) ?>">Help</a>
-</nav>
-<main>
-    <?= (string) $v->content() ?>
+<body class="app-shell">
+<header class="site-header">
+    <div class="center">
+        <nav class="navbar" aria-label="Main">
+            <a class="navbar-brand" href="/">Kaly Demo App</a>
+            <ul class="cluster">
+                <li><a class="nav-link" href="/">Home</a></li>
+                <li><a class="nav-link" href="/about">About</a></li>
+                <li><a class="nav-link" href="<?= $v->url($url('docs:index')) ?>">Docs</a></li>
+                <li><a class="nav-link" href="<?= $v->url($url('docs:help')) ?>">Help</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+<main class="grow">
+    <div class="center prose">
+        <?= (string) $v->content() ?>
+    </div>
 </main>
-<p class="muted">Kaly demo app application — Pages resolves dynamic urls, Docs declares its routes.</p>
+<footer class="site-footer">
+    <div class="center">
+        <p class="muted">Kaly demo app application — Pages resolves dynamic urls, Docs declares its routes.</p>
+    </div>
+</footer>
 </body>
 </html>

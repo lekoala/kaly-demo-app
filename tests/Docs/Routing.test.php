@@ -29,6 +29,7 @@ return [
         // 307, so replaying it must submit the form again, not fetch it.
         $response = $witness->client->request('POST', '/docs/contact/', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'Hello from a non canonical url.',

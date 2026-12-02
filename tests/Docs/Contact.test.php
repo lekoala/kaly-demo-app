@@ -21,6 +21,7 @@ return [
     test('a valid submission is stored and queued', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'I would like to know more about this demo app.',
@@ -40,6 +41,7 @@ return [
     test('the worker sends through the injected application service', function (Witness $witness): void {
         $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'Please acknowledge this message.',
@@ -67,6 +69,7 @@ return [
     test('invalid input is rejected before anything is stored', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'not-an-email',
                 'message' => 'This message is long enough.',
@@ -81,6 +84,7 @@ return [
     test('a failing task is retried then succeeds', function (Witness $witness): void {
         $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'A first delivery attempt will fail.',
@@ -108,6 +112,7 @@ return [
     test('a phone number receives an SMS and a CRM notification', function (Witness $witness): void {
         $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'phone' => '+32 470 12 34 56',
@@ -132,6 +137,7 @@ return [
         $witness->crm->result = CrmResult::Retryable;
         $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'The CRM is temporarily unavailable.',
@@ -158,6 +164,7 @@ return [
         $witness->crm->result = CrmResult::Rejected;
         $witness->client->request('POST', '/docs/contact', [
             'form' => [
+                '_csrf' => $witness->csrfToken(),
                 'name' => 'Ada',
                 'email' => 'ada@example.test',
                 'message' => 'The CRM refuses this contact.',

@@ -3,27 +3,13 @@
 /**
  * @kaly-template
  * @var Kaly\Tpl\HtmlView $v
- * @var callable(string, array<string,mixed>=): string $url
+ * @var Kaly\Forms\Form $form
  */
 
 $v->layout('layout');
 $v->title('Contact — Docs');
 ?>
 <h1>Contact</h1>
-<p>The form is a typed <code>ContactInput</code>; submitting stores the message and its acknowledgement task in one transaction.</p>
+<p>The form is defined once with <code>kaly-forms</code>. Kaly maps and validates the typed <code>ContactInput</code>; submitting stores the message and its acknowledgement task in one transaction.</p>
 
-<form method="post" action="<?= $v->url($url('docs:contact.submit')) ?>">
-    <label>Name
-        <input type="text" name="name" required maxlength="120">
-    </label>
-    <label>Email
-        <input type="email" name="email" required>
-    </label>
-    <label>Phone (optional, for an SMS acknowledgement)
-        <input type="tel" name="phone" maxlength="32" placeholder="+32 470 12 34 56">
-    </label>
-    <label>Message
-        <textarea name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
-    </label>
-    <button type="submit">Send</button>
-</form>
+<?= $form ?>
