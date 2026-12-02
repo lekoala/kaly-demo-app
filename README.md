@@ -32,7 +32,8 @@ modules/
     templates/
 
   Docs/                     a declared module, mounted on /docs
-    config.php              route table, /help claim and repository convention
+    config.php              loads routes.php and declares the repository convention
+    routes.php              route table and /help claim
     src/Controller/         docs, contact and help controllers
     src/Contact/            input, message, repository, use case
     src/Task/               the persistable acknowledgement task
@@ -40,7 +41,7 @@ modules/
 ```
 
 `Pages` owns the root and resolves paths through the database. `Docs` declares
-its route table in `config.php` and gives the `/help` claim its own table.
+its route table and `/help` claim in `routes.php`, loaded from `config.php`.
 Each module uses `bindConvention()` to resolve its repository interfaces to
 their `Dbal` implementations.
 
