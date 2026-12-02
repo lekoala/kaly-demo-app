@@ -7,3 +7,4 @@ var/
 tests/
 mago.toml
 compose.yaml
+.mago/

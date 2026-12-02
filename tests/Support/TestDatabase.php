@@ -8,6 +8,7 @@ use App\Infrastructure\Database;
 use App\Infrastructure\DatabaseConfig;
 use App\Infrastructure\Fixtures;
 use App\Infrastructure\Migrations;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Kaly\Util\Env;
@@ -39,7 +40,7 @@ final readonly class TestDatabase
         $connection = Database::connect($dsn);
         Migrations::resetSchema($connection);
         Migrations::migrate($connection);
-        Fixtures::seed($connection);
+        Fixtures::seed($connection, new DateTimeImmutable());
 
         return new self($connection);
     }
@@ -52,7 +53,7 @@ final readonly class TestDatabase
     public function reset(): void
     {
         Fixtures::truncate($this->connection);
-        Fixtures::seed($this->connection);
+        Fixtures::seed($this->connection, new DateTimeImmutable());
     }
 
     public static function dsn(): string

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Docs\Contact;
 
 use App\Infrastructure\UnitOfWork;
-use DateTimeImmutable;
 use Docs\Task\SendContactAcknowledgement;
 use Kaly\Task\TaskDispatcher;
+use Psr\Clock\ClockInterface;
 
 /**
  * Stores the message and enqueues its acknowledgement in one transaction.
@@ -23,6 +23,7 @@ final readonly class SubmitContactMessage
         private ContactMessageRepository $messages,
         private UnitOfWork $database,
         private TaskDispatcher $tasks,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -33,7 +34,7 @@ final readonly class SubmitContactMessage
             name: $input->name,
             email: $input->email,
             message: $input->message,
-            createdAt: new DateTimeImmutable(),
+            createdAt: $this->clock->now(),
         );
 
         $this->database->transactionally(function () use ($message): void {

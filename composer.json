@@ -18,6 +18,7 @@
     },
     "require-dev": {
         "carthage-software/mago": "^1.62",
+        "lekoala/kaly-mago": "dev-feat/rules-pr1",
         "lekoala/kaly-tests": "^0.3"
     },
     "autoload": {
@@ -40,6 +41,7 @@
         "test": [
             "@analyse",
             "@guard",
+            "@lint:kaly",
             "@test:suite"
         ],
         "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php",
@@ -47,9 +49,15 @@
         "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan",
         "analyse": "mago analyze",
         "guard": "mago guard src modules",
+        "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read",
         "migrate": "@php bin/migrate.php",
         "db:reset": "@php bin/db-reset.php",
         "worker": "@php bin/worker.php"
     },
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [{
+        "name": "kaly-mago",
+        "type": "vcs",
+        "url": "https://github.com/lekoala/kaly-mago.git"
+    }]
 }

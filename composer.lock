@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71c608c7623cbc608e3022097dfef019",
+    "content-hash": "9cef0f59c47d241bdd14d777f8e4bc41",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -2954,6 +2954,58 @@
             "time": "2026-11-30T00:57:28+00:00"
         },
         {
+            "name": "lekoala/kaly-mago",
+            "version": "dev-feat/rules-pr1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-mago.git",
+                "reference": "5c22dc944c0a5d3f43bc35d15e6197ab937f5a0f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/5c22dc944c0a5d3f43bc35d15e6197ab937f5a0f",
+                "reference": "5c22dc944c0a5d3f43bc35d15e6197ab937f5a0f",
+                "shasum": ""
+            },
+            "require": {
+                "carthage-software/mago": "1.62.0",
+                "php": "^8.3"
+            },
+            "suggest": {
+                "lekoala/kaly-di": "Analyzes explicit kaly-di bindings through the built-in DiPlugin."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Mago\\": "src/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php tests/run.php",
+                    "@php tests/rules.php"
+                ],
+                "test:rules": [
+                    "@php tests/rules.php"
+                ],
+                "test:consumer": [
+                    "@php tests/run.php --consumer"
+                ],
+                "test:consumer-rules": [
+                    "@php tests/consumer-rules.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Opinionated static analysis and architectural rules for PHP applications, with first-class Kaly support",
+            "support": {
+                "source": "https://github.com/lekoala/kaly-mago/tree/feat/rules-pr1",
+                "issues": "https://github.com/lekoala/kaly-mago/issues"
+            },
+            "time": "2026-12-02T04:15:30+00:00"
+        },
+        {
             "name": "lekoala/kaly-tests",
             "version": "0.3.0",
             "source": {
@@ -3085,7 +3137,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "lekoala/kaly-mago": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

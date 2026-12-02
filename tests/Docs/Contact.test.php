@@ -117,6 +117,7 @@ return [
                     throw new RuntimeException('The queue is unavailable');
                 }
             },
+            new Kaly\Clock\FrozenClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')),
         );
 
         expect(static fn(): string => $useCase(

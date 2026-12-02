@@ -17,7 +17,7 @@ This application is the 0.8 witness of the Kaly roadmap: it consumes
 - `lekoala/kaly` 0.14, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6
-- `lekoala/kaly-tests` 0.3, Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.3, `lekoala/kaly-mago` (lint rules), Mago 1.62 (analysis and Guard)
 
 ## Modules
 
@@ -186,7 +186,9 @@ separate step.
 
 **Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
 module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
-`Pages` and application infrastructure. Both run in `composer test`.
+`Pages` and application infrastructure. `composer lint:kaly` runs the opt-in
+`kaly/no-exit` and `kaly/no-implicit-clock-read` rules from `kaly-mago`. All
+three run in `composer test`.
 
 ## Migrations
 

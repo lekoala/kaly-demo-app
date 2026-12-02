@@ -22,6 +22,6 @@ $connection = $app->container()->get(Connection::class);
 
 Migrations::resetSchema($connection);
 Migrations::migrate($connection);
-Fixtures::seed($connection);
+Fixtures::seed($connection, new DateTimeImmutable());
 
 fwrite(STDOUT, "Database reset: schema, migrations and seed data.\n");

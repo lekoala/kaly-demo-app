@@ -11,6 +11,9 @@ extensions = ["php", "phtml"]
 [analyzer]
 minimum-fail-level = "error"
 
+[extension-hosts.kaly]
+command = ["php", ".mago/worker.php"]
+
 [guard]
 mode = "perimeter"
 

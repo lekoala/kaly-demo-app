@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -14,7 +15,7 @@ use Doctrine\DBAL\Connection;
  */
 final class Fixtures
 {
-    public static function seed(Connection $connection): void
+    public static function seed(Connection $connection, DateTimeImmutable $now): void
     {
         $pages = [
             [
@@ -43,12 +44,12 @@ final class Fixtures
             ],
         ];
 
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s.uP');
+        $timestamp = $now->format('Y-m-d H:i:s.uP');
 
         foreach ($pages as $page) {
             $connection->insert('pages', [
                 ...$page,
-                'updated_at' => $now,
+                'updated_at' => $timestamp,
             ]);
         }
     }
