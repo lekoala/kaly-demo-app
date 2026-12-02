@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9cef0f59c47d241bdd14d777f8e4bc41",
+    "content-hash": "a6f125d063886d3991fd4b7e9ace2f36",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -2955,16 +2955,16 @@
         },
         {
             "name": "lekoala/kaly-mago",
-            "version": "dev-feat/rules-pr1",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-mago.git",
-                "reference": "d3175d5ca45b06d170ca3055205a40959b0cb169"
+                "reference": "a72bb1e7c87841901604a40d15d8db28243ecdb4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/d3175d5ca45b06d170ca3055205a40959b0cb169",
-                "reference": "d3175d5ca45b06d170ca3055205a40959b0cb169",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/a72bb1e7c87841901604a40d15d8db28243ecdb4",
+                "reference": "a72bb1e7c87841901604a40d15d8db28243ecdb4",
                 "shasum": ""
             },
             "require": {
@@ -2974,6 +2974,7 @@
             "suggest": {
                 "lekoala/kaly-di": "Analyzes explicit kaly-di bindings through the built-in DiPlugin."
             },
+            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
@@ -3000,10 +3001,10 @@
             ],
             "description": "Opinionated static analysis and lint rules for PHP applications, with first-class Kaly support",
             "support": {
-                "source": "https://github.com/lekoala/kaly-mago/tree/feat/rules-pr1",
+                "source": "https://github.com/lekoala/kaly-mago/tree/main",
                 "issues": "https://github.com/lekoala/kaly-mago/issues"
             },
-            "time": "2026-12-02T04:48:55+00:00"
+            "time": "2026-12-02T04:51:56+00:00"
         },
         {
             "name": "lekoala/kaly-tests",
