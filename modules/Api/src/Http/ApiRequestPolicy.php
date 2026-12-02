@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Api\Http;
 
 use Kaly\Http\Exception\BadRequestException;
+use Kaly\Http\Exception\UnsupportedMediaTypeException;
 use Kaly\Http\MediaType;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;

@@ -31,7 +31,8 @@ return [
 
         expectResponse($response, 'contact response')
             ->toHaveStatus(202)
-            ->toHaveHeader('Content-Type', 'application/json');
+            ->toHaveHeader('Content-Type', 'application/json')
+            ->toHaveJsonSubset(['status' => 'accepted']);
 
         $body = ApiJson::body($response);
         expect($body['id'])->toBeString();
@@ -160,7 +161,8 @@ return [
 
         expectResponse($response, 'form body response')
             ->toHaveStatus(415)
-            ->toHaveHeader('Content-Type', 'application/problem+json');
+            ->toHaveHeader('Content-Type', 'application/problem+json')
+            ->toHaveJsonSubset(['status' => 415]);
     }),
 
     test('the query string is not a second input', function (Witness $witness): void {

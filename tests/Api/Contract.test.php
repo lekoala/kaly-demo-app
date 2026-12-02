@@ -75,7 +75,8 @@ return [
         bool $validateRequest,
     ): void {
         /** @var array{body?: string, headers?: array<string, string>, json?: mixed, form?: array<string, mixed>} $options */
-        $response = $witness->client->request($method, $path, $options)->response();
+        $request = $witness->client->createRequest($method, $path, $options);
+        $response = $witness->client->send($request)->response();
 
         expectResponse($response, "{$method} {$path}")->toHaveStatus($status);
         check('the response matches the OpenAPI contract', static function () use (
@@ -88,13 +89,9 @@ return [
         });
 
         if ($validateRequest) {
-            $request = $witness->requests->last;
-            expect($request)->notToBeNull();
-            if ($request !== null) {
-                check('the request matches the OpenAPI contract', static function () use ($contract, $request): void {
-                    $contract->assertRequest($request);
-                });
-            }
+            check('the initial request matches the OpenAPI contract', static function () use ($contract, $request): void {
+                $contract->assertRequest($request);
+            });
         }
     })
         ->withNamed('page', [
@@ -191,6 +188,36 @@ return [
             'address' => '/api/docs',
             'validateRequest' => true,
         ]),
+
+    test('the initial request is distinct from the transformed request', function (Witness $witness, ApiContract $contract): void {
+        $initial = $witness->client->createRequest('POST', '/api/v1/contact', [
+            'json' => [
+                'name' => 'Ada',
+                'email' => 'ada@example.test',
+                'message' => 'I would like to know more about this demo app.',
+            ],
+        ]);
+
+        expect($initial->getParsedBody())->toBeNull();
+        check('the initial request matches the contract', static function () use ($contract, $initial): void {
+            $contract->assertRequest($initial);
+        });
+
+        $witness->client->send($initial);
+
+        $transformed = $witness->requests->last;
+        expect($transformed)->notToBeNull();
+        if ($transformed !== null) {
+            expect($transformed)->notToBe($initial);
+            expect($transformed->getMethod())->toBe('POST');
+            expect($transformed->getUri()->getPath())->toBe('/api/v1/contact');
+            check('the transformed request matches the contract', static function () use ($contract, $transformed): void {
+                $contract->assertRequest($transformed);
+            });
+        }
+
+        expect($initial->getParsedBody())->toBeNull();
+    }),
 
     test('the served contract is the versioned file', function (Witness $witness): void {
         $response = $witness->client->get('/api/openapi.yaml')->response();

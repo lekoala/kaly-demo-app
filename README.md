@@ -16,17 +16,17 @@ package: it is not published on Packagist and is meant to be cloned and run.
 ## Stack
 
 - PHP 8.4, PostgreSQL 18
-- `lekoala/kaly` 0.16.1, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
+- `lekoala/kaly` 0.17.0, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
 - `lekoala/kaly-forms` 0.2 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
 - OpenAPI 3.1 contract and `league/openapi-psr7-validator` 0.24 for contract tests
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
-- `lekoala/kaly-tests` 0.5.1, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.6.0, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly` 0.16.1, `kaly-mago` 0.3, `kaly-tests` 0.5.1 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
+`kaly` 0.17.0, `kaly-mago` 0.3, `kaly-tests` 0.6 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -227,10 +227,11 @@ seed run once per kaly-tests worker. Response checks use the optional
 `expectResponse()` surface from kaly-tests for exact status, header and body
 assertions.
 
-Current totals: **69 tests, 311 assertions**. The API suite alone is 31 tests
-and 108 assertions. It uses `check()` from kaly-tests 0.5.1 to integrate the
-external OpenAPI validator, and a worker-scoped `ApiContract` resource so the
-contract is compiled once per worker.
+Current totals: **73 tests, 337 assertions**. The API suite alone is 32 tests
+and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests
+0.6, `TestClient::createRequest()`/`send()` to validate the initial request, and
+a worker-scoped `ApiContract` resource so the contract is compiled once per
+worker.
 
 **Database reset strategy.** One migration run per worker, then a
 truncate-and-seed before every test. Transaction rollback is deliberately not
@@ -263,7 +264,7 @@ including `openapi.yaml`, selects `tests/Api`. Changes under `src/`,
 `templates/` or `migrations/` intentionally force a full run: those paths cross
 module boundaries.
 
-`kaly-tests` 0.5 selects tests; it still does not cache successful runs. The
+`kaly-tests` 0.6 selects tests; it still does not cache successful runs. The
 0.4 line added the opt-in portable validation evidence spike (`reusable()`,
 `--write-evidence`, `--reuse-from`), but no case here is marked reusable: every
 case boots the application and mutates PostgreSQL, while the database, mailer
@@ -273,7 +274,7 @@ would claim an equivalence the suite cannot prove.
 `TestDatabase` now derives one disposable database per worker from
 `RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
 drops it when the worker resource is released. The whole non-Buggregator suite
-runs with `--workers=2`: **69 passed, 311 assertions**, no residual
+runs with `--workers=2`: **73 passed, 337 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 

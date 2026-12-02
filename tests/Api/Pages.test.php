@@ -28,7 +28,11 @@ return [
 
         expectResponse($response, 'missing page response')
             ->toHaveStatus(404)
-            ->toHaveHeader('Content-Type', 'application/problem+json');
+            ->toHaveHeader('Content-Type', 'application/problem+json')
+            ->toHaveJsonSubset([
+                'status' => 404,
+                'title' => 'Not Found',
+            ]);
 
         $problem = ApiJson::body($response);
         expect($problem['status'])->toBe(404);

@@ -9,7 +9,7 @@
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.2",
         "doctrine/migrations": "^3.9",
-        "lekoala/kaly": "^0.16",
+        "lekoala/kaly": "^0.17",
         "lekoala/kaly-di": "^0.6",
         "lekoala/kaly-forms": "^0.2",
         "lekoala/kaly-tasks": "^0.8",
@@ -26,7 +26,7 @@
         "carthage-software/mago": "^1.62",
         "league/openapi-psr7-validator": "^0.24",
         "lekoala/kaly-mago": "^0.3",
-        "lekoala/kaly-tests": "^0.5",
+        "lekoala/kaly-tests": "^0.6",
         "symfony/var-dumper": "^7.4"
     },
     "autoload": {

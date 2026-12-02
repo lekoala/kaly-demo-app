@@ -25,10 +25,8 @@ use Throwable;
  * database is migrated and seeded once, reset between cases, and dropped when
  * the worker resource is released.
  *
- * This is deliberately not a transaction rollback: an HTTP request commits,
- * the task worker opens its own connection, and a mailer or any external
- * effect is outside the transaction. Resetting rows is the only reset that
- * covers what the demo app actually exercises.
+ * Creation is strict: a name that already exists is an error, not a database
+ * to reuse. Only the database this resource created is ever dropped.
  */
 final readonly class TestDatabase
 {
@@ -42,23 +40,34 @@ final readonly class TestDatabase
     public static function prepare(WorkerContext $context): self
     {
         $base = Env::getString('DATABASE_URL', DatabaseConfig::DEFAULT_URL);
-        $name = self::nameFor($base, $context);
+        $name = self::databaseName($base, $context->run->id, $context->id);
         $url = self::withDatabaseName($base, $name);
-
-        self::createDatabaseIfMissing($url);
+        $created = false;
 
         try {
+            self::createDatabase($url);
+            $created = true;
+
             $connection = Database::connect($url);
             Migrations::resetSchema($connection);
             Migrations::migrate($connection);
             Fixtures::seed($connection, new DateTimeImmutable());
         } catch (Throwable $exception) {
-            self::dropDatabase($base, $name);
+            // Only a database this call created belongs to this resource. A
+            // pre-existing name failed before ownership, so it is left alone.
+            if ($created) {
+                self::dropDatabase($base, $name);
+            }
 
             throw $exception;
         }
 
         return new self($connection, $url, $name, $base);
+    }
+
+    public function name(): string
+    {
+        return $this->name;
     }
 
     public function url(): string
@@ -83,17 +92,20 @@ final readonly class TestDatabase
         self::dropDatabase($this->administrativeUrl, $this->name);
     }
 
-    private static function nameFor(string $base, WorkerContext $context): string
+    public static function databaseName(string $base, string $runId, int $workerId): string
     {
         $parameters = Database::parameters($base);
         $baseName = $parameters['dbname'] ?? 'kaly_demo_app_test';
-        $run = preg_replace('/[^a-z0-9_]/', '', strtolower($context->run->id)) ?: 'run';
+        $run = preg_replace('/[^a-z0-9_]/', '', strtolower($runId)) ?: 'run';
 
-        $name = sprintf('%s_r%s_w%d', $baseName, substr($run, 0, 12), $context->id);
-        if (strlen($name) > 63) {
-            $name = substr($name, 0, 63);
+        // The run and worker suffix is never truncated: it carries the
+        // isolation and ownership. Only the descriptive prefix may shrink.
+        $suffix = sprintf('_r%s_w%d', $run, $workerId);
+        if (strlen($suffix) >= 63) {
+            throw new RuntimeException("The test database suffix '{$suffix}' is too long");
         }
 
+        $name = substr($baseName, 0, 63 - strlen($suffix)) . $suffix;
         if (preg_match('/^[A-Za-z0-9_]+$/', $name) !== 1) {
             throw new RuntimeException("The test database name '{$name}' is not a plain identifier");
         }
@@ -101,7 +113,7 @@ final readonly class TestDatabase
         return $name;
     }
 
-    private static function withDatabaseName(string $base, string $name): string
+    public static function withDatabaseName(string $base, string $name): string
     {
         $parts = parse_url($base);
         if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
@@ -120,10 +132,27 @@ final readonly class TestDatabase
             $authority = $user . '@' . $authority;
         }
 
-        return $parts['scheme'] . '://' . $authority . '/' . $name;
+        // Keep the connection options of the original DSN: sslmode,
+        // application_name, connect_timeout and anything else in the query.
+        $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+        $fragment = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+
+        return $parts['scheme'] . '://' . $authority . '/' . $name . $query . $fragment;
     }
 
-    private static function createDatabaseIfMissing(string $url): void
+    public static function exists(string $name): bool
+    {
+        $base = Env::getString('DATABASE_URL', DatabaseConfig::DEFAULT_URL);
+        $admin = DriverManager::getConnection(Database::administrativeParameters($base));
+
+        try {
+            return $admin->fetchOne('SELECT 1 FROM pg_database WHERE datname = ?', [$name]) !== false;
+        } finally {
+            $admin->close();
+        }
+    }
+
+    private static function createDatabase(string $url): void
     {
         $parameters = Database::parameters($url);
         $name = $parameters['dbname'] ?? '';
@@ -132,11 +161,18 @@ final readonly class TestDatabase
         }
 
         $admin = DriverManager::getConnection(Database::administrativeParameters($url));
-        $exists = $admin->fetchOne('SELECT 1 FROM pg_database WHERE datname = ?', [$name]);
-        if ($exists === false) {
+
+        try {
             $admin->executeStatement('CREATE DATABASE "' . $name . '"');
+        } catch (Throwable $exception) {
+            throw new RuntimeException(
+                "The test database '{$name}' already exists or could not be created",
+                0,
+                $exception,
+            );
+        } finally {
+            $admin->close();
         }
-        $admin->close();
     }
 
     private static function dropDatabase(string $administrativeUrl, string $name): void

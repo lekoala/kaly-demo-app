@@ -140,10 +140,12 @@ If the 3.1 features were ever only partially interpreted, the fallback is a
 
 - **Responses**: every documented success and client error is validated against
   the contract (`ApiContract::assertResponse()`).
-- **Requests**: a routed recorder captures the real PSR-7 request; the valid
-  page, contact, contract and docs requests are validated with the same document
-  (`ApiContract::assertRequest()`). `TestClient` returns the response only, so
-  the recorder is the test-side seam.
+- **Requests**: `TestClient::createRequest()` builds the initial PSR-7 request
+  before it is sent, and the valid page, contact, contract and docs requests are
+  validated with the same document (`ApiContract::assertRequest()`). A routed
+  recorder also observes the transformed request; the test proves the two are
+  distinct and validates both. `TestClient::send()` sends a caller-owned
+  request; `request()` still owns redirect following.
 - **Negative controls**: a valid page response is mutated one property at a
   time. An integer `slug`, an invalid `updatedAt` and a missing required
   `title` each fail; a Problem Details with `field: null` passes and
@@ -184,16 +186,19 @@ be a different API.
 The API suite is `tests/Api`:
 
 ```text
-31 tests, 108 assertions
+32 tests, 114 assertions
 ```
 
 It exercises:
 
 - named datasets (`withNamed`) for the contract matrix;
 - `expectResponse()` for status and exact media type;
-- typed JSON decoding through a small helper, because `toHaveJson()` is a strict
-  whole-document comparison and `toHaveKey()` is top-level only;
-- `check()` (kaly-tests 0.5.1) for the external OpenAPI validator;
+- `toHaveJsonSubset()` (kaly-tests 0.6) for the partial assertions that were
+  repeated by hand before: objects are recursive subsets, lists and scalars stay
+  strict. `toHaveJson()` remains the complete comparison;
+- a small typed decoder for the few absence and error-map checks that a subset
+  cannot express;
+- `check()` (kaly-tests 0.6) for the external OpenAPI validator;
 - a worker-scoped `ApiContract` resource: the validator is compiled once per
   worker, not once per case;
 - `--json` and `--junit` reports;
@@ -229,7 +234,7 @@ worker.
 ### Report excerpt
 
 ```text
-Tests: 31, passed: 31, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 108
+Tests: 32, passed: 32, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 114
 ```
 
 `--json` reports `kind: "run"`, `scope.inventoryRestricted: true` (because
@@ -250,35 +255,50 @@ kaly_demo_app_test_r<runId>_w<workerId>
 
 - `RunContext::$id` separates two concurrent runs;
 - `WorkerContext::$id` separates two workers of one run;
-- the database is created, migrated and seeded once per worker;
-- the resource release drops it with `DROP DATABASE ... WITH (FORCE)`;
-- a failed preparation drops the partial database before rethrowing;
+- only the descriptive prefix is truncated at 63 characters; the run/worker
+  suffix is never truncated;
+- `CREATE DATABASE` is strict: an existing name fails the preparation, and the
+  pre-existing database is never reused or dropped;
+- the resource drops only the database it created, with
+  `DROP DATABASE ... WITH (FORCE)`;
+- a failure after creation (connection, migrations, seed) drops the partial
+  database before rethrowing;
+- the original DSN query string is preserved (`sslmode`,
+  `application_name`, timeouts, and any other connection option);
 - `Witness` and `BuggregatorProbe` inject the worker URL through
   `DatabaseConfig` instead of mutating the process environment.
+
+`tests/Application/DatabaseIsolation.test.php` covers the name/DSN rules, the
+strict-create ownership path and two real concurrent probe processes. The two
+probes create distinct databases, migrate them in parallel and clean both up.
 
 The result on the whole non-Buggregator suite:
 
 ```text
-Worker #1: 31 cases
-Worker #2: 38 cases
-Tests: 69, passed: 69, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 311
+Worker #1: 16 cases
+Worker #2: 57 cases
+Tests: 73, passed: 73, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 337
 ```
 
-No `kaly_demo_app_test_r*` database remains after the run. The recipe lives in
-the test composition, not in kaly-tests: the engine supplies the contexts, the
-application owns the external state.
+No `kaly_demo_app_test_r*` database remains after the run. Two concurrent
+`--workers=2` invocations of `tests/Api` were also run together (four workers,
+two run ids): both finished green, 32/32 each, with no residual database.
+
+The recipe lives in the test composition, not in kaly-tests: the engine supplies
+the contexts, the application owns the external state. The recipe is documented
+in kaly-tests without adding a PostgreSQL dependency.
 
 ## Frictions
 
 ### Confirmed gaps, now addressed in the libraries
 
-- **Kaly 0.16.1**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
+- **Kaly 0.17.0**: `Kaly\Http\Middleware\JsonBodyParser` parses JSON request
   bodies for typed `RequestInput` actions on any runtime. Before it, the
   framework documented JSON APIs and `RequestInput` but no SAPI filled the parsed
   body for JSON. The middleware is opt-in and routed, so 404/405 keep priority.
   The patch keeps a non-seekable body readable through an injected PSR-17 stream
   factory and refuses before consuming it when no factory is configured.
-- **kaly-tests 0.5.1**: `check()` integrates third-party assertions without
+- **kaly-tests 0.6.0**: `check()` integrates third-party assertions without
   exposing `Assertions::increment()`. The external validator no longer needs a
   placeholder assertion to avoid a risky case, and a broken validator stays an
   execution error.
@@ -288,7 +308,7 @@ application owns the external state.
 These are normal composition decisions, not framework defects:
 
 - per-path error format (`ApiErrorPolicy`);
-- accepted media types and the 415 exception;
+- accepted media types, using Kaly's `UnsupportedMediaTypeException` (415);
 - rejecting the query string for API writes;
 - static documentation;
 - the choice to keep `Contact` in `Docs` until a real second owner exists.
@@ -297,17 +317,15 @@ These are normal composition decisions, not framework defects:
 
 - **OpenAPI generation**: the contract is explicit; response validation is the
   guarantee.
-- **Native 415/406 exceptions**: the application can raise an `HttpException`;
-  a framework-wide taxonomy is not justified yet.
-- **Partial JSON assertions / JSONPath**: `toHaveJson()` is strict and complete.
-  A tiny typed decoder covers this suite; JSONPath is not needed.
+- **JSONPath / arbitrary selectors**: `toHaveJson()` stays complete and
+  `toHaveJsonSubset()` covers nested subsets; no path language is introduced.
 - **Soft assertions**: the first failure still stops a case.
 - **HTTP client in kaly-tests**: `expectResponse()` stays PSR-7; `TestClient`
-  belongs to Kaly.
+  belongs to Kaly, now with `createRequest()` and `send()`.
 - **`beforeAll` / `afterAll`**: worker resources cover the need.
 - **Coverage**: a separate concern.
-- **Parallel PostgreSQL isolation**: engine gives contexts, the application must
-  use them.
+- **Engine-level PostgreSQL isolation**: kaly-tests stays database-agnostic; the
+  demo composition proves the `RunContext`/`WorkerContext` recipe.
 - **Generated docs from the contract**: a coverage test is enough for four
   paths.
 
@@ -343,7 +361,7 @@ Observed plans on the committed tree:
 
 Module dependencies are whole-module: a `Docs` change selects every `tests/Api`
 file, including `Pages.test.php`, which does not consume `Docs`. It is
-conservative and cheap here (31 API cases); per-file maps would be more precise
+conservative and cheap here (32 API cases); per-file maps would be more precise
 but would have to be maintained by hand.
 
 `--filter='contact validation error'` selects a single contract case; `--plan`
@@ -351,7 +369,7 @@ prints the same inventory without acquiring resources.
 
 ## Verification
 
-- `composer test`: 69 tests, 311 assertions (Mago analysis, Guard, Kaly lint and
+- `composer test`: 73 tests, 337 assertions (Mago analysis, Guard, Kaly lint and
   the full kaly-tests suite).
 - `composer test:buggregator`: 2 tests, 88 assertions.
 - Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json
@@ -359,7 +377,7 @@ prints the same inventory without acquiring resources.
   415, query string 400, `/api/docs` without `<script>`, `/api/openapi.yaml`
   3.1.
 - Docker `prod`: same statuses with `APP_DEBUG=false` and no debug trace; the
-  image contains `modules/Api/openapi.yaml`, Kaly 0.16.1 and
+  image contains `modules/Api/openapi.yaml`, Kaly 0.17.0 and
   `JsonBodyParser`, and excludes `league/openapi-psr7-validator`, `tests/` and
   `private/`.
 - CI: Stable Kaly, Candidate Kaly and Buggregator integration are green.
