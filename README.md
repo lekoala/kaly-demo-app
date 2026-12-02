@@ -119,6 +119,12 @@ a commit makes both durable. `kaly-tasks` documents this guarantee for a
 dispatcher on the application connection; the demo app proves it with a test
 that makes the dispatcher fail and asserts the message was rolled back.
 
+A deferred design that splits the acknowledgement into a durable
+CRM → email → SMS sequence is recorded in
+[`docs/task-sequences-experiment.md`](docs/task-sequences-experiment.md). It is
+a proposal, not implemented: the demo keeps the single
+`contact.acknowledge` task.
+
 The worker sends through `AcknowledgementSender`, the application service the
 task receives in `__invoke()`. Tests replace Symfony's `MailerInterface`, not
 the application service, so injection and the task invocation stay real.
