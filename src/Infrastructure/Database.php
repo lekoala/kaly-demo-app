@@ -25,14 +25,17 @@ final class Database
     }
 
     /**
-     * @return array<string,mixed>
+     * @return array{driver: 'pdo_pgsql', dbname?: string, host?: string, port?: int, user?: string, password?: string}
      */
     public static function parameters(string $dsn): array
     {
-        return (new DsnParser([
+        /** @var array{driver: 'pdo_pgsql', dbname?: string, host?: string, port?: int, user?: string, password?: string} $parameters */
+        $parameters = (new DsnParser([
             'postgres' => 'pdo_pgsql',
             'postgresql' => 'pdo_pgsql',
         ]))->parse($dsn);
+
+        return $parameters;
     }
 
     /**

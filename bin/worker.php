@@ -12,6 +12,7 @@ use Kaly\Tasks\Connection\DoctrineConnection;
 use Kaly\Tasks\Store\PostgresTaskStore;
 use Kaly\Tasks\TaskRegistry;
 use Kaly\Tasks\Worker;
+use Psr\Log\LoggerInterface;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -23,15 +24,21 @@ $container = $app->container();
 // The worker always uses its own connection to the queue database, even when
 // that database is the application one. This is what lets it reserve tasks
 // without an open HTTP transaction.
-$connection = Database::connect($container->get(DatabaseConfig::class)->url);
+$databaseConfig = $container->get(DatabaseConfig::class);
+$connection = Database::connect($databaseConfig->url);
+
+$registry = $container->get(TaskRegistry::class);
+$injector = $container->get(Injector::class);
+$logger = $container->get(LoggerInterface::class);
+$workerConfig = $container->get(WorkerConfig::class);
 
 $worker = new Worker(
     new PostgresTaskStore(new DoctrineConnection($connection)),
-    $container->get(TaskRegistry::class),
-    $container->get(Injector::class)->invoke(...),
-    $container->get(Psr\Log\LoggerInterface::class),
+    $registry,
+    static fn(callable $task): mixed => $injector->invoke($task),
+    $logger,
 );
 
-$processed = $worker->run($container->get(WorkerConfig::class)->options());
+$processed = $worker->run($workerConfig->options());
 
 fwrite(STDOUT, "Worker stopped after {$processed} task(s).\n");

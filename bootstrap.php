@@ -48,22 +48,35 @@ $app->configure(static function (Definitions $di): void {
     $di->parameters(WorkerConfig::class, queues: Env::getList('WORKER_QUEUES', ['contact']));
     $di->parametersFromEnv(WorkerConfig::class, 'WORKER');
 
-    $di->set(Connection::class, static fn(ContainerInterface $c): Connection => Database::connect(
-        $c->get(DatabaseConfig::class)->url,
-    ));
+    $di->set(Connection::class, static function (ContainerInterface $c): Connection {
+        /** @var DatabaseConfig $config */
+        $config = $c->get(DatabaseConfig::class);
 
-    $di->set(UnitOfWork::class, static fn(ContainerInterface $c): UnitOfWork => new DbalUnitOfWork(
-        $c->get(Connection::class),
-    ));
+        return Database::connect($config->url);
+    });
 
-    $di->set(MailerInterface::class, static fn(ContainerInterface $c): MailerInterface => new Mailer(
-        Transport::fromDsn($c->get(MailerConfig::class)->dsn),
-    ));
+    $di->set(UnitOfWork::class, static function (ContainerInterface $c): UnitOfWork {
+        /** @var Connection $connection */
+        $connection = $c->get(Connection::class);
 
-    $di->set(AcknowledgementSender::class, static fn(ContainerInterface $c): AcknowledgementSender => new AcknowledgementSender(
-        $c->get(MailerInterface::class),
-        $c->get(MailerConfig::class),
-    ));
+        return new DbalUnitOfWork($connection);
+    });
+
+    $di->set(MailerInterface::class, static function (ContainerInterface $c): MailerInterface {
+        /** @var MailerConfig $config */
+        $config = $c->get(MailerConfig::class);
+
+        return new Mailer(Transport::fromDsn($config->dsn));
+    });
+
+    $di->set(AcknowledgementSender::class, static function (ContainerInterface $c): AcknowledgementSender {
+        /** @var MailerInterface $mailer */
+        $mailer = $c->get(MailerInterface::class);
+        /** @var MailerConfig $config */
+        $config = $c->get(MailerConfig::class);
+
+        return new AcknowledgementSender($mailer, $config);
+    });
 
     $di->set(RendererInterface::class, static function (): RendererInterface {
         $twig = new Environment(new FilesystemLoader(__DIR__ . '/templates'), [
@@ -82,14 +95,21 @@ $app->configure(static function (Definitions $di): void {
             deduplicateBy: 'messageId',
         ));
 
-    $di->set(PostgresTaskStore::class, static fn(ContainerInterface $c): PostgresTaskStore => new PostgresTaskStore(
-        new DoctrineConnection($c->get(Connection::class)),
-    ));
+    $di->set(PostgresTaskStore::class, static function (ContainerInterface $c): PostgresTaskStore {
+        /** @var Connection $connection */
+        $connection = $c->get(Connection::class);
 
-    $di->set(ScheduledTaskDispatcher::class, static fn(ContainerInterface $c): ScheduledTaskDispatcher => new DatabaseTaskDispatcher(
-        $c->get(PostgresTaskStore::class),
-        $c->get(TaskRegistry::class),
-    ));
+        return new PostgresTaskStore(new DoctrineConnection($connection));
+    });
+
+    $di->set(ScheduledTaskDispatcher::class, static function (ContainerInterface $c): ScheduledTaskDispatcher {
+        /** @var PostgresTaskStore $store */
+        $store = $c->get(PostgresTaskStore::class);
+        /** @var TaskRegistry $registry */
+        $registry = $c->get(TaskRegistry::class);
+
+        return new DatabaseTaskDispatcher($store, $registry);
+    });
 
     // One engine serves both contracts. Applications that only submit keep
     // depending on the minimal TaskDispatcher.

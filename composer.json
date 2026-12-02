@@ -17,7 +17,7 @@
         "twig/twig": "^3.0"
     },
     "require-dev": {
-        "phpstan/phpstan": "^2.3",
+        "carthage-software/mago": "^1.62",
         "phpunit/phpunit": "^12"
     },
     "autoload": {
@@ -38,11 +38,11 @@
     "scripts": {
         "serve": "php -S 127.0.0.1:8080 -t public public/router.php",
         "test": [
-            "@phpunit",
-            "@phpstan"
+            "@analyse",
+            "@phpunit"
         ],
         "phpunit": "@php -d zend.assertions=1 vendor/bin/phpunit",
-        "phpstan": "phpstan analyse --memory-limit=-1",
+        "analyse": "mago analyze",
         "migrate": "@php bin/migrate.php",
         "db:reset": "@php bin/db-reset.php",
         "worker": "@php bin/worker.php"

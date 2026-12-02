@@ -1,0 +1,12 @@
+#:schema vendor/carthage-software/mago/schema.json
+version = "1.62"
+php-version = "8.4"
+
+[source]
+paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public"]
+includes = ["vendor"]
+excludes = ["var", "temp", ".kaly-tests"]
+extensions = ["php"]
+
+[analyzer]
+minimum-fail-level = "error"
