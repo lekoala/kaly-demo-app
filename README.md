@@ -17,7 +17,7 @@ package: it is not published on Packagist and is meant to be cloned and run.
 
 - PHP 8.4, PostgreSQL 18
 - `lekoala/kaly` 0.17.1, `lekoala/kaly-di` 0.6, `lekoala/kaly-tasks` 0.8
-- `lekoala/kaly-forms` 0.2 for form presentation
+- `lekoala/kaly-forms` 0.3 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
 - Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
@@ -26,7 +26,8 @@ package: it is not published on Packagist and is meant to be cloned and run.
 - `lekoala/kaly-tests` 0.6.0, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly` 0.17.1, `kaly-mago` 0.3, `kaly-tests` 0.6 and `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
+`kaly` 0.17.1, `kaly-forms` 0.3, `kaly-mago` 0.3, `kaly-tests` 0.6 and
+`kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -186,11 +187,13 @@ The contact form is the reference composition for `lekoala/kaly-forms`:
   `_csrf` field.
 
 `App\Forms\ActualTheme` maps `kaly-forms` render roles to documented Actual CSS
-classes, and `bootstrap.php` installs it as a `RenderProfile`. The form
-definition does not know the design system. Actual CSS 0.22.0 is vendored under
-`public/assets/vendor/actual-css/0.22.0/`; `public/assets/app.css` only adds
-page policy. The page works without JavaScript and follows the visitor's
-light/dark preference.
+classes, and `bootstrap.php` installs it as a `RenderProfile`. It consumes
+`ThemeContext::controlKind()` instead of inspecting field classes, and
+implements `RequiredMarkerProvider` to render the Actual CSS required marker.
+The form definition does not know the design system. Actual CSS 0.22.0 is
+vendored under `public/assets/vendor/actual-css/0.22.0/`; `public/assets/app.css`
+only adds page policy. The page works without JavaScript and follows the
+visitor's light/dark preference.
 
 The integration decisions, the mapping and the frictions found are documented
 in [`docs/forms.md`](docs/forms.md).
@@ -227,7 +230,7 @@ seed run once per kaly-tests worker. Response checks use the optional
 `expectResponse()` surface from kaly-tests for exact status, header and body
 assertions.
 
-Current totals: **74 tests, 338 assertions**. The API suite alone is 32 tests
+Current totals: **74 tests, 341 assertions**. The API suite alone is 32 tests
 and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests
 0.6, `TestClient::createRequest()`/`send()` to validate the initial request, and
 a worker-scoped `ApiContract` resource so the contract is compiled once per
@@ -274,7 +277,7 @@ would claim an equivalence the suite cannot prove.
 `TestDatabase` now derives one disposable database per worker from
 `RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
 drops it when the worker resource is released. The whole non-Buggregator suite
-runs with `--workers=2`: **74 passed, 338 assertions**, no residual
+runs with `--workers=2`: **74 passed, 341 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 

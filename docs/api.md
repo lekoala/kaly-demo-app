@@ -281,7 +281,7 @@ The result on the whole non-Buggregator suite:
 ```text
 Worker #1: 40 cases
 Worker #2: 34 cases
-Tests: 74, passed: 74, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 338
+Tests: 74, passed: 74, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 341
 ```
 
 No `kaly_demo_app_test_r*` database remains after the run. Two concurrent
@@ -373,7 +373,7 @@ prints the same inventory without acquiring resources.
 
 ## Verification
 
-- `composer test`: 74 tests, 338 assertions (Mago analysis, Guard, Kaly lint and
+- `composer test`: 74 tests, 341 assertions (Mago analysis, Guard, Kaly lint and
   the full kaly-tests suite).
 - `composer test:buggregator`: 2 tests, 88 assertions.
 - Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json

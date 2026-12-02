@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace App\Forms;
 
-use Kaly\Forms\Field\CheckboxField;
-use Kaly\Forms\Field\CheckboxGroupField;
-use Kaly\Forms\Field\ChoiceField;
-use Kaly\Forms\Field\FileField;
-use Kaly\Forms\Field\HiddenField;
-use Kaly\Forms\Field\MultipleSelectField;
-use Kaly\Forms\Field\RadioGroupField;
-use Kaly\Forms\Field\ReadonlyField;
-use Kaly\Forms\Field\TextareaField;
+use Kaly\Forms\Field\Field;
+use Kaly\Forms\Html;
 use Kaly\Forms\Node\FormNode;
+use Kaly\Forms\Render\ControlKind;
 use Kaly\Forms\Render\FormTheme;
 use Kaly\Forms\Render\RenderPart;
+use Kaly\Forms\Render\RequiredMarkerProvider;
 use Kaly\Forms\Render\ThemeContext;
 
 /**
@@ -25,7 +20,7 @@ use Kaly\Forms\Render\ThemeContext;
  * builds markup and never reaches into a field definition, so the same
  * ContactForm renders through another theme unchanged.
  */
-final readonly class ActualTheme implements FormTheme
+final readonly class ActualTheme implements FormTheme, RequiredMarkerProvider
 {
     /**
      * @return array<string,string|int|float|bool|null>
@@ -36,7 +31,7 @@ final readonly class ActualTheme implements FormTheme
             RenderPart::Form => ['class' => 'stack'],
             RenderPart::Field => ['class' => $context->invalid() ? 'field danger' : 'field'],
             RenderPart::Label => ['class' => 'field-label'],
-            RenderPart::Control => ['class' => $this->controlClass($node)],
+            RenderPart::Control => ['class' => $this->controlClass($context->controlKind())],
             RenderPart::Help => ['class' => 'field-help'],
             RenderPart::Errors => ['class' => $node === null ? 'alert danger' : 'field-error'],
             RenderPart::Actions => ['class' => 'cluster form-actions'],
@@ -50,16 +45,31 @@ final readonly class ActualTheme implements FormTheme
         };
     }
 
-    private function controlClass(?FormNode $node): ?string
+    /**
+     * Actual CSS documents a `.required-mark` span inside the label. The
+     * marker is visual only: the native or deferred required attribute remains
+     * the accessible indication.
+     */
+    public function requiredMarker(Field $field, ThemeContext $context): ?Html
     {
-        return match (true) {
-            $node instanceof TextareaField => 'textarea',
-            $node instanceof ChoiceField, $node instanceof MultipleSelectField => 'select',
-            $node instanceof CheckboxField, $node instanceof CheckboxGroupField => 'check',
-            $node instanceof RadioGroupField => 'radio',
-            $node instanceof FileField => 'file',
-            $node instanceof ReadonlyField, $node instanceof HiddenField => null,
-            default => 'input',
+        return new Html(' <span class="required-mark" aria-hidden="true">*</span>');
+    }
+
+    /**
+     * The renderer declares the control family it actually emits, so the theme
+     * never has to inspect PHP field classes or guess from a substituted field.
+     * Hidden submission inputs and non-input displays stay undecorated.
+     */
+    private function controlClass(?ControlKind $kind): ?string
+    {
+        return match ($kind) {
+            ControlKind::Input => 'input',
+            ControlKind::Textarea => 'textarea',
+            ControlKind::Select => 'select',
+            ControlKind::Checkbox => 'check',
+            ControlKind::Radio => 'radio',
+            ControlKind::File => 'file',
+            ControlKind::Hidden, ControlKind::Display, ControlKind::Custom, null => null,
         };
     }
 }

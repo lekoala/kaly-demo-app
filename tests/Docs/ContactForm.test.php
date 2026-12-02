@@ -23,6 +23,9 @@ return [
         expect($html)->toContain('class="input"');
         expect($html)->toContain('class="textarea"');
         expect($html)->toContain('class="btn primary"');
+        expect(substr_count($html, 'class="required-mark"'))->toBe(3);
+        expect(substr_count($html, 'class="input"'))->toBe(3);
+        expect(substr_count($html, 'class="textarea"'))->toBe(1);
         expect($html)->toContain('name="_csrf"');
         expect($html)->toContain('autocomplete="name"');
         expect($html)->toContain('autocomplete="tel"');

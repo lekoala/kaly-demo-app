@@ -164,24 +164,33 @@ CSS classes. `ContactForm` never changes when the profile changes:
 | `Errors` (global) | `alert danger` |
 | `Actions` / `Action` | `cluster form-actions` / `btn primary` |
 | `Fieldset` / `Legend` | `field-group` / `field-label` |
+| Required marker | `<span class="required-mark" aria-hidden="true">*</span>` |
 
-The profile is 65 lines. The only structural knowledge it needs is the control
-family: `RenderPart::Control` is shared by every control, so the theme uses
-`instanceof` to choose `input` versus `textarea`, `select`, `check` or `radio`.
+The theme declares the two extension points instead of guessing:
 
-### Frictions found
+- `ThemeContext::controlKind()` returns the `ControlKind` the renderer actually
+  emits (`Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `File`, `Hidden`,
+  `Display` or `Custom`), so no `instanceof` over field classes is needed;
+- `ActualTheme` implements `RequiredMarkerProvider`, which lets the renderer
+  insert the Actual CSS marker after the escaped label or legend text.
 
-- **Required marker.** Actual CSS documents `.required-mark` inside the label,
-  but a `FormTheme` cannot inject markup into a label: it only decorates the
-  existing element. The native `required` attribute is projected and the browser
-  enforces it, but there is no visible asterisk. A `requiredMark` option on
-  `Field`, or a label renderer hook, would solve this properly.
-- **Control family.** A single `RenderPart::Control` means every theme that
-  wants per-control classes must use `instanceof`. A `controlKind` hint on the
-  context, or one part per family, would make themes declarative.
-- **Hidden controls.** `HiddenField` also receives `Control` attributes. The
-  theme opts out explicitly; a library that skipped `Control` for hidden fields
-  would avoid a class of styling bugs.
+The visible marker is decoration only: the native or deferred `required`
+attribute remains the accessible indication. Hidden, display and custom
+controls stay undecorated, and replacing a node renderer or substituting a
+field type does not change the theme.
+
+### Frictions resolved by kaly-forms 0.3.0
+
+- **Required marker.** `RequiredMarkerProvider` now inserts a trusted marker
+  inside labels and legends. The demo renders three markers for `name`,
+  `email` and `message`; `phone` stays optional.
+- **Control family.** `ThemeContext::controlKind()` replaces class-based
+  detection, including for custom renderers and substituted fields.
+- **Hidden controls.** `ControlKind::Hidden` distinguishes submission plumbing
+  declaratively. `ActualTheme` opts out of styling it.
+
+### Frictions remaining
+
 - **Global versus field errors.** Both use `RenderPart::Errors`; `$node === null`
   is the only way to distinguish the summary from a field row. It works, but it
   is implicit.
@@ -189,9 +198,8 @@ family: `RenderPart::Control` is shared by every control, so the theme uses
   15 lines. That is the cost of re-rendering; the automatic input injection used
   by actions that redirect is shorter but cannot present a form.
 
-None of these required a workaround in the demo beyond the theme itself. They
-are recorded so a second consumer can decide whether the library should grow a
-small hook.
+The library changes stay in kaly-forms; the demo only consumes its published
+`0.3` line. There is no demo-specific workaround left in the theme.
 
 ## Visual verification
 
@@ -216,10 +224,10 @@ switch is added to the application.
 ## Tests
 
 `tests/Docs/ContactForm.test.php` covers the rendering contract: fields and
-attributes, escaped values, field-level errors, mapping errors (400), validation
-errors (422), CSRF rejection and the 303 success path. It also submits twice to
-prove that one request cannot leak `FormState` into the next and that only the
-valid submission stores and queues.
+attributes, required markers, escaped values, field-level errors, mapping errors
+(400), validation errors (422), CSRF rejection and the 303 success path. It
+also submits twice to prove that one request cannot leak `FormState` into the
+next and that only the valid submission stores and queues.
 
 The business, transactional and Buggregator suites are unchanged apart from the
 CSRF token now sent with each contact POST.

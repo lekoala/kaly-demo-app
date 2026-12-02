@@ -11,7 +11,7 @@
         "doctrine/migrations": "^3.9",
         "lekoala/kaly": "^0.17",
         "lekoala/kaly-di": "^0.6",
-        "lekoala/kaly-forms": "^0.2",
+        "lekoala/kaly-forms": "^0.3",
         "lekoala/kaly-tasks": "^0.8",
         "lekoala/kaly-tpl": "^0.6",
         "monolog/monolog": "^3.13",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f294be7c5ae7480718876ce9d8a9b065",
+    "content-hash": "4029887e4d7ce42800601a6417235a47",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -892,16 +892,16 @@
         },
         {
             "name": "lekoala/kaly-forms",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-forms.git",
-                "reference": "8c321de441eddd9d6a2d07777b86d495d069b53c"
+                "reference": "4c56841f786ff9d27d95b8ed9eabe5f14cc57e14"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-forms/zipball/8c321de441eddd9d6a2d07777b86d495d069b53c",
-                "reference": "8c321de441eddd9d6a2d07777b86d495d069b53c",
+                "url": "https://api.github.com/repos/lekoala/kaly-forms/zipball/4c56841f786ff9d27d95b8ed9eabe5f14cc57e14",
+                "reference": "4c56841f786ff9d27d95b8ed9eabe5f14cc57e14",
                 "shasum": ""
             },
             "require": {
@@ -948,7 +948,7 @@
                 "issues": "https://github.com/lekoala/kaly-forms/issues",
                 "source": "https://github.com/lekoala/kaly-forms"
             },
-            "time": "2026-10-11T08:04:10+00:00"
+            "time": "2026-12-02T21:12:40+00:00"
         },
         {
             "name": "lekoala/kaly-tasks",
