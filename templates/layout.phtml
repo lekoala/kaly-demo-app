@@ -1,9 +1,13 @@
+<?php
+/** @var Kaly\Tpl\HtmlView $v */
+/** @var callable(string, array<string,mixed>=): string $url */
+?>
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Kaly Witness{% endblock %}</title>
+    <title><?= $v->e($v->title() ?: 'Kaly Witness') ?></title>
     <style>
         body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; color: #1c1c1c; }
         nav { display: flex; gap: 1rem; border-bottom: 1px solid #ddd; padding-bottom: .75rem; margin-bottom: 2rem; }
@@ -20,11 +24,11 @@
 <nav>
     <a href="/">Home</a>
     <a href="/about">About</a>
-    <a href="{{ url('docs:index') }}">Docs</a>
-    <a href="{{ url('docs:help') }}">Help</a>
+    <a href="<?= $v->url($url('docs:index')) ?>">Docs</a>
+    <a href="<?= $v->url($url('docs:help')) ?>">Help</a>
 </nav>
 <main>
-    {% block content %}{% endblock %}
+    <?= (string) $v->content() ?>
 </main>
 <p class="muted">Kaly witness application — Pages resolves dynamic urls, Docs declares its routes.</p>
 </body>

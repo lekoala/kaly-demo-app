@@ -12,9 +12,9 @@
         "lekoala/kaly": "^0.14",
         "lekoala/kaly-di": "^0.6",
         "lekoala/kaly-tasks": "^0.8",
+        "lekoala/kaly-tpl": "^0.6",
         "nyholm/psr7": "^1.8",
-        "symfony/mailer": "^7.1",
-        "twig/twig": "^3.0"
+        "symfony/mailer": "^7.1"
     },
     "require-dev": {
         "carthage-software/mago": "^1.62",

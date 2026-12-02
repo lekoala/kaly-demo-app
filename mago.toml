@@ -3,10 +3,11 @@ version = "1.62"
 php-version = "8.4"
 
 [source]
-paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public", "tests"]
+paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public", "tests", "templates"]
 includes = ["vendor"]
 excludes = ["var", "temp", ".kaly-tests"]
-extensions = ["php"]
+extensions = ["php", "phtml"]
 
 [analyzer]
 minimum-fail-level = "error"
+

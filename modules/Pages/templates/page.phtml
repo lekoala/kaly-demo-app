@@ -1,0 +1,12 @@
+<?php
+/** @var Kaly\Tpl\HtmlView $v */
+/** @var Pages\Page $page */
+
+$v->layout('layout');
+$v->title($page->title);
+?>
+<article>
+    <h1><?= $v->e($page->title) ?></h1>
+    <p class="muted">Dynamic page, resolved from PostgreSQL · updated <?= $v->e($page->updatedAt->format('Y-m-d')) ?></p>
+    <?= (string) $v->html($page->body) ?>
+</article>

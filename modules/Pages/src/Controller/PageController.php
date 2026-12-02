@@ -20,7 +20,7 @@ final class PageController extends AbstractController
 
     public function show(): View
     {
-        return View::of('@pages/page.twig', [
+        return View::of('@pages/page', [
             'page' => $this->page,
         ]);
     }

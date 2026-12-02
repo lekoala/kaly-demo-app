@@ -21,7 +21,7 @@ final class ContactController extends AbstractController
 
     public function form(): View
     {
-        return View::of('@docs/contact.twig');
+        return View::of('@docs/contact');
     }
 
     public function submitAction(ContactInput $input): never
@@ -36,6 +36,6 @@ final class ContactController extends AbstractController
 
     public function sent(): View
     {
-        return View::of('@docs/sent.twig');
+        return View::of('@docs/sent');
     }
 }

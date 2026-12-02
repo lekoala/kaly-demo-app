@@ -20,7 +20,7 @@ final class HelpController extends AbstractController
 
     public function index(): View
     {
-        return View::of('@docs/help.twig', [
+        return View::of('@docs/help', [
             'aboutUrl' => $this->pageUrls->forPath('about'),
         ]);
     }

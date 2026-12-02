@@ -1,0 +1,13 @@
+<?php
+/** @var Kaly\Tpl\HtmlView $v */
+/** @var array{title:string,summary:string,body:string} $guide */
+/** @var string $slug */
+/** @var callable(string, array<string,mixed>=): string $url */
+
+$v->layout('layout');
+$v->title($guide['title'] . ' — Docs');
+?>
+<p><a href="<?= $v->url($url('docs:index')) ?>">← All guides</a></p>
+<h1><?= $v->e($guide['title']) ?></h1>
+<p class="muted">Declared route: <code>docs:guide</code> with slug <code><?= $v->e($slug) ?></code>.</p>
+<?= (string) $v->html($guide['body']) ?>

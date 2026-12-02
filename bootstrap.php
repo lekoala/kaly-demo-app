@@ -19,15 +19,14 @@ use Kaly\Tasks\Connection\DoctrineConnection;
 use Kaly\Tasks\DatabaseTaskDispatcher;
 use Kaly\Tasks\Store\PostgresTaskStore;
 use Kaly\Tasks\TaskRegistry;
+use Kaly\Tpl\ViewEngine;
 use Kaly\Util\Env;
-use Kaly\View\Adapter\TwigRenderer;
+use Kaly\View\Adapter\KalyTplRenderer;
 use Kaly\View\RendererInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\Transport;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 /**
  * The application composition shared by the web entry point, the worker and
@@ -79,12 +78,7 @@ $app->configure(static function (Definitions $di): void {
     });
 
     $di->set(RendererInterface::class, static function (): RendererInterface {
-        $twig = new Environment(new FilesystemLoader(__DIR__ . '/templates'), [
-            'strict_variables' => true,
-            'autoescape' => 'html',
-        ]);
-
-        return new TwigRenderer($twig);
+        return new KalyTplRenderer(new ViewEngine(__DIR__ . '/templates'));
     });
 
     $di->set(TaskRegistry::class, static fn(): TaskRegistry => (new TaskRegistry())

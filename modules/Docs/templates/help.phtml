@@ -1,0 +1,10 @@
+<?php
+/** @var Kaly\Tpl\HtmlView $v */
+/** @var string $aboutUrl */
+
+$v->layout('layout');
+$v->title('Help');
+?>
+<h1>Help</h1>
+<p>This page is a <strong>claim</strong>: the Docs module owns <code>/help</code>, outside its <code>/docs</code> mount, with its own route table.</p>
+<p>It still uses the CMS generator to link to a dynamic page: <a href="<?= $v->url($aboutUrl) ?>">About</a>.</p>
