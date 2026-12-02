@@ -1,8 +1,12 @@
 <?php
-/** @var Kaly\Tpl\HtmlView $v */
-/** @var array<string,array{title:string,summary:string,body:string}> $guides */
-/** @var string $aboutUrl */
-/** @var callable(string, array<string,mixed>=): string $url */
+
+/**
+ * @kaly-template
+ * @var Kaly\Tpl\HtmlView $v
+ * @var array<string,array{title:string,summary:string,body:string}> $guides
+ * @var string $aboutUrl
+ * @var callable(string, array<string,mixed>=): string $url
+ */
 
 $v->layout('layout');
 $v->title('Docs — Kaly Witness');
@@ -27,4 +31,6 @@ $v->title('Docs — Kaly Witness');
 </p>
 
 <h2>Contact</h2>
-<p><a href="<?= $v->url($url('docs:contact')) ?>">Send us a message</a>: the acknowledgement is stored as a task and sent by the worker.</p>
+<p><a href="<?= $v->url($url(
+    'docs:contact',
+)) ?>">Send us a message</a>: the acknowledgement is stored as a task and sent by the worker.</p>

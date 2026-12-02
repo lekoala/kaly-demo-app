@@ -1,8 +1,12 @@
 <?php
-/** @var Kaly\Tpl\HtmlView $v */
-/** @var array{title:string,summary:string,body:string} $guide */
-/** @var string $slug */
-/** @var callable(string, array<string,mixed>=): string $url */
+
+/**
+ * @kaly-template
+ * @var Kaly\Tpl\HtmlView $v
+ * @var array{title:string,summary:string,body:string} $guide
+ * @var string $slug
+ * @var callable(string, array<string,mixed>=): string $url
+ */
 
 $v->layout('layout');
 $v->title($guide['title'] . ' — Docs');

@@ -198,7 +198,13 @@ module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
 `Pages` and application infrastructure. `composer lint:kaly` runs the opt-in
 `kaly/no-exit`, `kaly/no-implicit-clock-read`, `kaly/no-source-scan-test`,
 `kaly/prefer-list-helper` and `kaly/no-nested-array-pipeline` rules from
-`kaly-mago`. All three checks run in `composer test`.
+`kaly-mago`. All of these checks run in `composer test`.
+
+**Template docblocks.** Mago scans `.phtml` templates as well as `.php` files.
+Each template carries a kaly-tpl managed header marked `@kaly-template`, with
+precise `@var` lines for `$v` and its render data. The marker lets
+`TemplateDocblocker::syncManaged()` refresh that block in development while
+keeping the written array shapes and callable signatures.
 
 ## Migrations
 
