@@ -6,14 +6,19 @@ namespace App\Tests\Buggregator;
 
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
+use JsonException;
 use Kaly\Core\App;
 use Kaly\Di\Injector;
+use Kaly\Ex;
 use Kaly\Tasks\Connection\DoctrineConnection;
 use Kaly\Tasks\Store\PostgresTaskStore;
 use Kaly\Tasks\TaskRegistry;
 use Kaly\Tasks\Worker;
 use Kaly\Tasks\WorkerOptions;
 use Kaly\Test\TestClient;
+use Kaly\Util\Assert;
+use Kaly\Util\Json;
+use Kaly\Util\Types;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -32,6 +37,7 @@ final readonly class BuggregatorProbe
         public TestDatabase $database,
         public string $runId,
         public string $baseUrl,
+        public string $project,
     ) {}
 
     public static function boot(TestDatabase $database): self
@@ -83,6 +89,7 @@ final readonly class BuggregatorProbe
             $database,
             $runId,
             $baseUrl,
+            $project,
         );
     }
 
@@ -140,20 +147,56 @@ final readonly class BuggregatorProbe
      */
     public function events(): array
     {
-        $data = $this->get('/api/events?window=all&limit=500')['data'] ?? [];
-        if (!is_array($data)) {
-            return [];
-        }
+        $payload = $this->get('/api/events?window=all&limit=500');
+        $data = Assert::isList($payload['data'] ?? null, 'Buggregator events response has no "data" list');
 
         $events = [];
-        foreach ($data as $event) {
-            if (is_array($event)) {
-                /** @var array<string, mixed> $event */
-                $events[] = $event;
-            }
+        foreach (Types::arraysOf($data) as $index => $event) {
+            $event = Assert::isMap($event, "Buggregator event #{$index} is not a JSON object");
+            Assert::string($event['type'] ?? null, "Buggregator event #{$index} has no string type");
+            $events[] = $event;
         }
 
         return $events;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function exceptions(): array
+    {
+        $path = '/api/sentry/exceptions?window=all&limit=50&grouped=false&project=' . rawurlencode($this->project);
+        $payload = $this->get($path);
+        $data = Assert::isList($payload['data'] ?? null, 'Buggregator exceptions response has no "data" list');
+
+        $exceptions = [];
+        foreach (Types::arraysOf($data) as $index => $exception) {
+            $exception = Assert::isMap($exception, "Buggregator exception #{$index} is not a JSON object");
+            Assert::string($exception['event_id'] ?? null, "Buggregator exception #{$index} has no event_id");
+            $exceptions[] = $exception;
+        }
+
+        return $exceptions;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function exceptionTags(string $eventId): array
+    {
+        $detail = $this->get('/api/sentry/exceptions/' . rawurlencode($eventId));
+        $payload = Assert::isMap($detail['payload'] ?? null, "Sentry exception {$eventId} has no payload object");
+        $source = Assert::isMap($payload['tags'] ?? [], "Sentry exception {$eventId} has no tags object");
+        $tags = [];
+
+        foreach (array_keys($source) as $name) {
+            $value = Types::stringOrNull($source[$name]);
+            if ($value !== null) {
+                $tags[$name] = $value;
+            }
+        }
+
+        return $tags;
     }
 
     /**
@@ -177,11 +220,28 @@ final readonly class BuggregatorProbe
     }
 
     /**
-     * @return array<string, mixed>
+     * @param callable(list<array<string, mixed>>): bool $predicate
+     * @return list<array<string, mixed>>
      */
+    public function waitForExceptions(callable $predicate, float $timeout = 5.0): array
+    {
+        $deadline = microtime(true) + $timeout;
+        do {
+            $exceptions = $this->exceptions();
+            if ($predicate($exceptions)) {
+                return $exceptions;
+            }
+            usleep(100_000);
+        } while (microtime(true) < $deadline);
+
+        throw new RuntimeException(
+            'Buggregator did not receive the expected Sentry exceptions within ' . $timeout . 's.',
+        );
+    }
+
     /**
-     * @param callable(array<array-key, mixed>): bool $predicate
-     * @return array<array-key, mixed>
+     * @param callable(array<string, mixed>): bool $predicate
+     * @return array<string, mixed>
      */
     public function waitFor(string $path, callable $predicate, float $timeout = 5.0): array
     {
@@ -197,6 +257,9 @@ final readonly class BuggregatorProbe
         throw new RuntimeException('Buggregator did not return the expected payload for ' . $path);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function get(string $path): array
     {
         $raw = @file_get_contents($this->baseUrl . $path);
@@ -204,9 +267,14 @@ final readonly class BuggregatorProbe
             throw new RuntimeException('Cannot read Buggregator endpoint ' . $path);
         }
 
-        /** @var array<string, mixed> $decoded */
-        $decoded = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-
-        return $decoded;
+        try {
+            return Assert::isMap(Json::decodeMap($raw), "Buggregator response for {$path} is not a JSON object");
+        } catch (Ex|JsonException $exception) {
+            throw new RuntimeException(
+                "Buggregator response for {$path} is not a valid JSON object: {$exception->getMessage()}",
+                0,
+                $exception,
+            );
+        }
     }
 }

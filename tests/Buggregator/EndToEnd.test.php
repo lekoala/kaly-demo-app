@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Tests\Buggregator\BuggregatorProbe;
+use Kaly\Util\Assert;
+use Kaly\Util\Json;
 
 use function Kaly\Tests\expect;
 use function Kaly\Tests\expectResponse;
@@ -26,11 +28,14 @@ return [
 
         $correlationId = $probe->lastContactId();
         $events = $probe->waitForEvents(static function (array $events) use ($correlationId): bool {
-            $types = array_map(static fn(array $event): mixed => $event['type'] ?? null, $events);
-            $serialized = json_encode($events);
+            $types = [];
+            foreach ($events as $event) {
+                $types[] = Assert::string($event['type'] ?? null, 'A Buggregator event has no string type');
+            }
+            $serialized = Json::encode($events, JSON_UNESCAPED_SLASHES);
 
             return (
-                str_contains((string) $serialized, $correlationId)
+                str_contains($serialized, $correlationId)
                 && in_array('smtp', $types, true)
                 && in_array('sms', $types, true)
                 && in_array('monolog', $types, true)
@@ -39,7 +44,7 @@ return [
             );
         });
 
-        $serialized = (string) json_encode($events, JSON_UNESCAPED_SLASHES);
+        $serialized = Json::encode($events, JSON_UNESCAPED_SLASHES);
         expect($serialized)->toContain($email);
         expect($serialized)->toContain('"type":"smtp"');
         expect($serialized)->toContain('"type":"sms"');
@@ -48,10 +53,14 @@ return [
         expect($serialized)->toContain('"type":"profiler"');
         expect($serialized)->toContain('"gateway":"twilio"');
 
-        $traces = $probe->waitFor('/api/sentry/traces?window=all&project=kaly-witness&limit=50', static fn(
-            array $payload,
-        ): bool => str_contains((string) json_encode($payload, JSON_UNESCAPED_SLASHES), 'POST /docs/contact'));
-        $serializedTraces = (string) json_encode($traces, JSON_UNESCAPED_SLASHES);
+        $traces = $probe->waitFor(
+            '/api/sentry/traces?window=all&limit=50&project=' . rawurlencode($probe->project),
+            static fn(array $payload): bool => str_contains(
+                Json::encode($payload, JSON_UNESCAPED_SLASHES),
+                'POST /docs/contact',
+            ),
+        );
+        $serializedTraces = Json::encode($traces, JSON_UNESCAPED_SLASHES);
         expect($serializedTraces)->toContain('POST /docs/contact');
         expect($serializedTraces)->toContain('mail.send');
         expect($serializedTraces)->toContain('sms.send');
@@ -62,24 +71,12 @@ return [
         $response = $probe->client->request('GET', '/docs/failure')->response();
         expectResponse($response, 'failure response')->toHaveStatus(500);
 
-        $payload = $probe->waitFor(
-            '/api/sentry/exceptions?window=all&project=kaly-witness&limit=50&grouped=false',
-            static fn(array $data): bool => ($data['data'] ?? []) !== [],
-        );
-
-        $data = $payload['data'] ?? null;
-        if (!is_array($data)) {
-            throw new RuntimeException('The Sentry exceptions payload has no data list.');
-        }
+        $exceptions = $probe->waitForExceptions(static fn(array $exceptions): bool => $exceptions !== []);
 
         $matching = 0;
-        foreach ($data as $item) {
-            if (!is_array($item) || !is_string($item['event_id'] ?? null)) {
-                continue;
-            }
-            $detail = $probe->get('/api/sentry/exceptions/' . $item['event_id']);
-            $tags = $detail['payload']['tags'] ?? null;
-            if (is_array($tags) && ($tags['e2e_run_id'] ?? null) === $probe->runId) {
+        foreach ($exceptions as $exception) {
+            $eventId = Assert::string($exception['event_id'] ?? null, 'A Sentry exception has no event_id');
+            if (($probe->exceptionTags($eventId)['e2e_run_id'] ?? null) === $probe->runId) {
                 $matching++;
             }
         }
