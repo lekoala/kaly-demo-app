@@ -279,9 +279,9 @@ probes create distinct databases, migrate them in parallel and clean both up.
 The result on the whole non-Buggregator suite:
 
 ```text
-Worker #1: 40 cases
-Worker #2: 34 cases
-Tests: 74, passed: 74, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 341
+Worker #1: 27 cases
+Worker #2: 50 cases
+Tests: 77, passed: 77, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 378
 ```
 
 No `kaly_demo_app_test_r*` database remains after the run. Two concurrent
@@ -373,7 +373,7 @@ prints the same inventory without acquiring resources.
 
 ## Verification
 
-- `composer test`: 74 tests, 341 assertions (Mago analysis, Guard, Kaly lint and
+- `composer test`: 77 tests, 378 assertions (Mago analysis, Guard, Kaly lint and
   the full kaly-tests suite).
 - `composer test:buggregator`: 2 tests, 88 assertions.
 - Docker `dev`: `/api/v1/pages/about` 200 JSON, unknown page 404 problem+json

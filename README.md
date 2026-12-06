@@ -23,10 +23,10 @@ package: it is not published on Packagist and is meant to be cloned and run.
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
 - OpenAPI 3.1 contract and `league/openapi-psr7-validator` 0.24 for contract tests
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
-- `lekoala/kaly-tests` 0.6.0, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.12.0, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.25 in the development environment
 
-`kaly` 0.17.1, `kaly-forms` 0.3, `kaly-mago` 0.3, `kaly-tests` 0.6 and
+`kaly` 0.17.1, `kaly-forms` 0.3, `kaly-mago` 0.3, `kaly-tests` 0.12 and
 `kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
 
 ## Modules
@@ -230,9 +230,16 @@ seed run once per kaly-tests worker. Response checks use the optional
 `expectResponse()` surface from kaly-tests for exact status, header and body
 assertions.
 
-Current totals: **74 tests, 341 assertions**. The API suite alone is 32 tests
-and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests
-0.6, `TestClient::createRequest()`/`send()` to validate the initial request, and
+`tests/Docs/ContactWeb.test.php` pilots the optional semantic `WebClient`: it
+follows a rendered link, extracts the contact form instead of duplicating its
+action or CSRF token, submits browser-shaped values, follows explicit redirects
+and proves the database, task and mailer effects. This level sits between the
+lower-level `TestClient` contracts and a real browser; it does not execute
+JavaScript or compute layout.
+
+Current totals: **77 tests, 378 assertions**. The API suite alone is 32 tests
+and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests,
+`TestClient::createRequest()`/`send()` to validate the initial request, and
 a worker-scoped `ApiContract` resource so the contract is compiled once per
 worker.
 
@@ -252,6 +259,14 @@ environment explicitly (including `IGNORE_DOT_ENV=1`), so `.env.local` cannot
 change a test result. Docker's init script also creates the database on first
 start.
 
+**Targeted mutation proof.** `--mutate` is a local, opt-in proof tool rather
+than a CI score. It challenged the CRM status boundary in
+`src/Notifications/HttpCrmNotifier.php`; the surviving `>` and `<=` mutations
+showed that the exact 200/300 boundaries were missing. Adding those cases made
+all seven generated mutations detectable under `--require-detected`. Run it
+only with exclusive access to the working tree because the tool briefly edits
+and restores the target file.
+
 **Selection.** `tests/selection.php` declares the module root and the
 dependencies between modules:
 
@@ -267,7 +282,7 @@ including `openapi.yaml`, selects `tests/Api`. Changes under `src/`,
 `templates/` or `migrations/` intentionally force a full run: those paths cross
 module boundaries.
 
-`kaly-tests` 0.6 selects tests; it still does not cache successful runs. The
+`kaly-tests` 0.12 selects tests; it still does not cache successful runs. The
 0.4 line added the opt-in portable validation evidence spike (`reusable()`,
 `--write-evidence`, `--reuse-from`), but no case here is marked reusable: every
 case boots the application and mutates PostgreSQL, while the database, mailer
@@ -277,7 +292,7 @@ would claim an equivalence the suite cannot prove.
 `TestDatabase` now derives one disposable database per worker from
 `RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
 drops it when the worker resource is released. The whole non-Buggregator suite
-runs with `--workers=2`: **74 passed, 341 assertions**, no residual
+runs with `--workers=2`: **77 passed, 378 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 

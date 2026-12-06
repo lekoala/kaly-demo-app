@@ -53,21 +53,31 @@ return [
         expect($tracer->spans[0]['name'])->toBe('sms.send');
     }),
 
-    test('the CRM adapter maps 202, 503 and 400 to a delivery policy', function () use ($factory): void {
+    test('the CRM adapter maps status classes and boundaries to a delivery policy', function () use ($factory): void {
         $tracer = new RecordingTracer();
         $config = new CrmConfig('http://buggregator.test/mock/crm/events', 'kaly-demo-app');
         $http = new RecordingHttpClient([
+            $factory->createResponse(200),
             $factory->createResponse(202),
-            $factory->createResponse(503),
+            $factory->createResponse(299),
+            $factory->createResponse(300),
             $factory->createResponse(400),
+            $factory->createResponse(499),
+            $factory->createResponse(500),
+            $factory->createResponse(503),
         ]);
         $crm = new HttpCrmNotifier($http, $factory, $factory, $config, $tracer, new NullLogger());
 
         expect($crm->notify('one', 'ada@example.test', null))->toBe(CrmResult::Accepted);
-        expect($crm->notify('two', 'ada@example.test', null))->toBe(CrmResult::Retryable);
-        expect($crm->notify('three', 'ada@example.test', null))->toBe(CrmResult::Rejected);
+        expect($crm->notify('two', 'ada@example.test', null))->toBe(CrmResult::Accepted);
+        expect($crm->notify('three', 'ada@example.test', null))->toBe(CrmResult::Accepted);
+        expect($crm->notify('four', 'ada@example.test', null))->toBe(CrmResult::Rejected);
+        expect($crm->notify('five', 'ada@example.test', null))->toBe(CrmResult::Rejected);
+        expect($crm->notify('six', 'ada@example.test', null))->toBe(CrmResult::Rejected);
+        expect($crm->notify('seven', 'ada@example.test', null))->toBe(CrmResult::Retryable);
+        expect($crm->notify('eight', 'ada@example.test', null))->toBe(CrmResult::Retryable);
 
-        expect(count($http->requests))->toBe(3);
+        expect(count($http->requests))->toBe(8);
         expect($http->requests[0]->getHeaderLine('X-Buggregator-Project'))->toBe('kaly-demo-app');
         expect($http->requests[0]->getHeaderLine('Idempotency-Key'))->toBe('one');
     }),

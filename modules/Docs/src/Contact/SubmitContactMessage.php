@@ -35,7 +35,7 @@ final readonly class SubmitContactMessage
             name: $input->name,
             email: $input->email,
             message: $input->message,
-            phone: $input->phone,
+            phone: $input->normalizedPhone(),
             createdAt: $this->clock->now(),
         );
 
