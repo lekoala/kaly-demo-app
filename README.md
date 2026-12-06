@@ -109,7 +109,7 @@ demonstration surface: it has no authentication and no rate limiting.
 
 ## Quick start
 
-Requirements: PHP 8.4 with `pdo_pgsql`, Composer 2, Docker.
+Requirements: PHP 8.4 with `pdo_pgsql`, `dom` and `mbstring`, Composer 2, Docker.
 
 ```bash
 docker compose up -d postgres
