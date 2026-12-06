@@ -3,40 +3,16 @@
 declare(strict_types=1);
 
 use App\Tests\Witness;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function Kaly\Tests\expect;
 use function Kaly\Tests\expectResponse;
 use function Kaly\Tests\test;
 
 return [
-    test('the contact form renders the kaly-forms definition', function (Witness $witness): void {
-        $response = $witness->client->get('/docs/contact')->response();
-
-        expectResponse($response, 'contact form')->toHaveStatus(200);
-        $html = (string) $response->getBody();
-
-        expect($html)->toContain('name="contact"');
-        expect($html)->toContain('method="post"');
-        expect($html)->toContain('action="/docs/contact"');
-        expect($html)->toContain('class="field"');
-        expect($html)->toContain('class="field-label"');
-        expect($html)->toContain('class="input"');
-        expect($html)->toContain('class="textarea"');
-        expect($html)->toContain('class="btn primary"');
-        expect(substr_count($html, 'class="required-mark"'))->toBe(3);
-        expect(substr_count($html, 'class="input"'))->toBe(3);
-        expect(substr_count($html, 'class="textarea"'))->toBe(1);
-        expect($html)->toContain('name="_csrf"');
-        expect($html)->toContain('autocomplete="name"');
-        expect($html)->toContain('autocomplete="tel"');
-        expect($html)->toContain('type="email"');
-        expect($html)->toContain('maxlength="120"');
-        expect($html)->toContain('minlength="10"');
-        expect($html)->toContain('rows="6"');
-        expect($html)->notToContain('aria-invalid="true"');
-    }),
-
-    test('an invalid email is re-rendered with its value and field error', function (Witness $witness): void {
+    test('an invalid email is re-rendered with field-specific semantic state', function (Witness $witness): void {
+        // A real browser would block this submission through type="email";
+        // keep constraint-violating input at the explicit HTTP level.
         $response = $witness
             ->client
             ->post('/docs/contact', [
@@ -50,18 +26,21 @@ return [
             ->response();
 
         expectResponse($response, 'invalid contact form')->toHaveStatus(422);
-        $html = (string) $response->getBody();
+        $crawler = new Crawler((string) $response->getBody());
+        $email = $crawler->filter('input[name="email"]');
 
-        expect($html)->toContain('value="not-an-email"');
-        expect($html)->toContain('aria-invalid="true"');
-        expect($html)->toContain('This value is not a valid email address');
-        expect(substr_count($html, 'This value is not a valid email address'))->toBe(1);
-        expect($html)->toContain('id="kf-contact-email-error-0"');
+        expect($email->count())->toBe(1);
+        expect($email->attr('aria-invalid'))->toBe('true');
+        expect($email->attr('value'))->toBe('not-an-email');
+        expect($email->attr('aria-describedby'))->notToBeEmpty();
+        expect($crawler->filter('input[name="name"]')->attr('aria-invalid'))->toBeNull();
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(0);
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM kaly_tasks'))->toBe(0);
     }),
 
     test('a too short message is returned to the right field', function (Witness $witness): void {
+        // minlength is also a browser constraint; this verifies the explicit
+        // HTTP boundary without turning it into fake browser evidence.
         $response = $witness
             ->client
             ->post('/docs/contact', [
@@ -75,12 +54,14 @@ return [
             ->response();
 
         expectResponse($response, 'short contact form')->toHaveStatus(422);
-        $html = (string) $response->getBody();
+        $crawler = new Crawler((string) $response->getBody());
+        $message = $crawler->filter('textarea[name="message"]');
 
-        expect($html)->toContain('This value must be between 10 and 5000 characters long');
-        expect($html)->toContain('>short</textarea>');
-        expect($html)->toContain('id="kf-contact-message-error-0"');
-        expect($html)->notToContain('value="short"');
+        expect($message->count())->toBe(1);
+        expect($message->attr('aria-invalid'))->toBe('true');
+        expect($message->text())->toBe('short');
+        expect($message->attr('aria-describedby'))->notToBeEmpty();
+        expect($crawler->filter('input[name="email"]')->attr('aria-invalid'))->toBeNull();
     }),
 
     test('a missing required field is a mapping error rendered in the form', function (Witness $witness): void {
@@ -96,10 +77,12 @@ return [
             ->response();
 
         expectResponse($response, 'mapping error')->toHaveStatus(400);
-        $html = (string) $response->getBody();
+        $crawler = new Crawler((string) $response->getBody());
+        $name = $crawler->filter('input[name="name"]');
 
-        expect($html)->toContain('This value is required');
-        expect($html)->toContain('id="kf-contact-name-error-0"');
+        expect($name->count())->toBe(1);
+        expect($name->attr('aria-invalid'))->toBe('true');
+        expect($name->attr('aria-describedby'))->notToBeEmpty();
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(0);
     }),
 

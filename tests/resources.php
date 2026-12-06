@@ -11,6 +11,8 @@ use App\Tests\Witness;
 use Kaly\Tests\Resource\ResourceDefinitions;
 use Kaly\Tests\Resource\Scope;
 use Kaly\Tests\Resource\WorkerContext;
+use Kaly\Tests\Web\WebClient;
+use Nyholm\Psr7\Factory\Psr17Factory;
 
 return ResourceDefinitions::create()
     ->factory(
@@ -29,6 +31,16 @@ return ResourceDefinitions::create()
         static function (Witness $witness): void {
             $witness->shutdown();
         },
+    )
+    ->factory(Psr17Factory::class, static fn(): Psr17Factory => new Psr17Factory())
+    ->factory(
+        WebClient::class,
+        static fn(Witness $witness, Psr17Factory $factory): WebClient => new WebClient(
+            $witness->app,
+            $factory,
+            $factory,
+            ['HTTP_HOST' => '127.0.0.1'],
+        ),
     )
     ->factory(
         BuggregatorProbe::class,
