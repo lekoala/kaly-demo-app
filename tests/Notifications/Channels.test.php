@@ -53,34 +53,30 @@ return [
         expect($tracer->spans[0]['name'])->toBe('sms.send');
     }),
 
-    test('the CRM adapter maps status classes and boundaries to a delivery policy', function () use ($factory): void {
+    test('the CRM adapter maps status classes and boundaries to a delivery policy', function (int $status, CrmResult $expected) use ($factory): void {
         $tracer = new RecordingTracer();
         $config = new CrmConfig('http://buggregator.test/mock/crm/events', 'kaly-demo-app');
-        $http = new RecordingHttpClient([
-            $factory->createResponse(200),
-            $factory->createResponse(202),
-            $factory->createResponse(299),
-            $factory->createResponse(300),
-            $factory->createResponse(400),
-            $factory->createResponse(499),
-            $factory->createResponse(500),
-            $factory->createResponse(503),
-        ]);
+        $http = new RecordingHttpClient([$factory->createResponse($status)]);
         $crm = new HttpCrmNotifier($http, $factory, $factory, $config, $tracer, new NullLogger());
 
-        expect($crm->notify('one', 'ada@example.test', null))->toBe(CrmResult::Accepted);
-        expect($crm->notify('two', 'ada@example.test', null))->toBe(CrmResult::Accepted);
-        expect($crm->notify('three', 'ada@example.test', null))->toBe(CrmResult::Accepted);
-        expect($crm->notify('four', 'ada@example.test', null))->toBe(CrmResult::Rejected);
-        expect($crm->notify('five', 'ada@example.test', null))->toBe(CrmResult::Rejected);
-        expect($crm->notify('six', 'ada@example.test', null))->toBe(CrmResult::Rejected);
-        expect($crm->notify('seven', 'ada@example.test', null))->toBe(CrmResult::Retryable);
-        expect($crm->notify('eight', 'ada@example.test', null))->toBe(CrmResult::Retryable);
-
-        expect(count($http->requests))->toBe(8);
+        expect($crm->notify('one', 'ada@example.test', null))->toBe($expected);
+        expect(count($http->requests))->toBe(1);
         expect($http->requests[0]->getHeaderLine('X-Buggregator-Project'))->toBe('kaly-demo-app');
         expect($http->requests[0]->getHeaderLine('Idempotency-Key'))->toBe('one');
-    }),
+    })
+        ->withDataset([
+            '200 is the lower success boundary' => [200, CrmResult::Accepted],
+            '202 is accepted' => [202, CrmResult::Accepted],
+            '299 is the upper success boundary' => [299, CrmResult::Accepted],
+            '300 leaves the success class' => [300, CrmResult::Rejected],
+            '400 is a business rejection' => [400, CrmResult::Rejected],
+            '408 is a retryable timeout' => [408, CrmResult::Retryable],
+            '425 is retryable when sent too early' => [425, CrmResult::Retryable],
+            '429 is a retryable rate limit' => [429, CrmResult::Retryable],
+            '499 remains a business rejection' => [499, CrmResult::Rejected],
+            '500 is the lower retryable server boundary' => [500, CrmResult::Retryable],
+            '503 is retryable' => [503, CrmResult::Retryable],
+        ]),
 
     test('a CRM transport failure is retryable', function () use ($factory): void {
         $request = $factory->createRequest('POST', 'http://buggregator.test/mock/crm/events');

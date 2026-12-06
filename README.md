@@ -232,12 +232,14 @@ assertions.
 
 `tests/Docs/ContactWeb.test.php` pilots the optional semantic `WebClient`: it
 follows a rendered link, extracts the contact form instead of duplicating its
-action or CSRF token, submits browser-shaped values, follows explicit redirects
-and proves the database, task and mailer effects. This level sits between the
-lower-level `TestClient` contracts and a real browser; it does not execute
-JavaScript or compute layout.
+action or CSRF token, checks field-specific accessibility and input semantics,
+submits browser-shaped values and proves the database, task and mailer effects.
+Browser-constraint-violating submissions stay in the explicit HTTP tests; the
+semantic suite uses a browser-valid phone value that only server validation can
+reject. This level sits between the lower-level `TestClient` contracts and a
+real browser; it does not execute JavaScript or compute layout.
 
-Current totals: **78 tests, 385 assertions**. The API suite alone is 32 tests
+Current totals: **86 tests, 402 assertions**. The API suite alone is 32 tests
 and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests,
 `TestClient::createRequest()`/`send()` to validate the initial request, and
 a worker-scoped `ApiContract` resource so the contract is compiled once per
@@ -263,9 +265,14 @@ start.
 than a CI score. It challenged the CRM status boundary in
 `src/Notifications/HttpCrmNotifier.php`; the surviving `>` and `<=` mutations
 showed that the exact 200/300 boundaries were missing. Adding those cases made
-all seven generated mutations detectable under `--require-detected`. Run it
-only with exclusive access to the working tree because the tool briefly edits
-and restores the target file.
+all seven generated mutations detectable under `--require-detected`. The
+status policy is now a named dataset covering those boundaries plus the
+retryable 408, 425 and 429 statuses. A proof of the retryable branch kills its
+operator mutations but leaves `in_array(..., true) -> false` undetected: all
+compared statuses are integers, so strict and loose comparison are equivalent
+in that input domain. Strict proof output therefore needs domain analysis, not
+automatic scorekeeping. Run mutation mode only with exclusive access to the
+working tree because the tool briefly edits and restores the target file.
 
 **Selection.** `tests/selection.php` declares the module root and the
 dependencies between modules:
@@ -282,17 +289,17 @@ including `openapi.yaml`, selects `tests/Api`. Changes under `src/`,
 `templates/` or `migrations/` intentionally force a full run: those paths cross
 module boundaries.
 
-`kaly-tests` 0.12 selects tests; it still does not cache successful runs. The
-0.4 line added the opt-in portable validation evidence spike (`reusable()`,
-`--write-evidence`, `--reuse-from`), but no case here is marked reusable: every
-case boots the application and mutates PostgreSQL, while the database, mailer
-and worker effects are outside the evidence fingerprint. Reusing such a case
-would claim an equivalence the suite cannot prove.
+`kaly-tests` 0.12 selects tests and also provides the experimental opt-in
+`--incremental` file-level validation reuse workflow. This suite does not use
+that mode as release evidence: its cases exercise mutable PostgreSQL, task,
+mailer and worker effects, while incremental reuse remains local development
+provenance rather than production-proven validation. Full fresh validation
+stays authoritative here.
 
 `TestDatabase` now derives one disposable database per worker from
 `RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
 drops it when the worker resource is released. The whole non-Buggregator suite
-runs with `--workers=2`: **78 passed, 385 assertions**, no residual
+runs with `--workers=2`: **86 passed, 402 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 
