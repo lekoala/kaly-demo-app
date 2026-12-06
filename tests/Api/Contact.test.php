@@ -90,6 +90,25 @@ return [
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(0);
     }),
 
+    test('an empty json phone is a validation error', function (Witness $witness): void {
+        $payload = apiContactPayload();
+        $payload['phone'] = '';
+
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+
+        expectResponse($response, 'empty phone response')
+            ->toHaveStatus(422)
+            ->toHaveHeader('Content-Type', 'application/problem+json');
+
+        $problem = ApiJson::body($response);
+        expect($problem['status'])->toBe(422);
+        $errors = ApiJson::errorCodes($problem);
+        expect($errors)->toHaveKey('phone');
+        expect($errors['phone'])->toBe('pattern');
+        expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(0);
+        expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM kaly_tasks'))->toBe(0);
+    }),
+
     test('a short message is a validation error', function (Witness $witness): void {
         $payload = apiContactPayload();
         $payload['message'] = 'short';

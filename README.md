@@ -237,7 +237,7 @@ and proves the database, task and mailer effects. This level sits between the
 lower-level `TestClient` contracts and a real browser; it does not execute
 JavaScript or compute layout.
 
-Current totals: **77 tests, 378 assertions**. The API suite alone is 32 tests
+Current totals: **78 tests, 385 assertions**. The API suite alone is 32 tests
 and 114 assertions. It uses `check()` and `toHaveJsonSubset()` from kaly-tests,
 `TestClient::createRequest()`/`send()` to validate the initial request, and
 a worker-scoped `ApiContract` resource so the contract is compiled once per
@@ -292,7 +292,7 @@ would claim an equivalence the suite cannot prove.
 `TestDatabase` now derives one disposable database per worker from
 `RunContext::$id` and `WorkerContext::$id`, migrates and seeds it once, and
 drops it when the worker resource is released. The whole non-Buggregator suite
-runs with `--workers=2`: **77 passed, 378 assertions**, no residual
+runs with `--workers=2`: **78 passed, 385 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 

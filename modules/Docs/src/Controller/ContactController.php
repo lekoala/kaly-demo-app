@@ -37,9 +37,20 @@ final class ContactController extends AbstractController
 
     public function submitAction(): View
     {
+        // HTML forms always submit an enabled empty text control as "". This
+        // controller is the browser boundary, so only here does that value
+        // mean the optional phone number was absent; JSON clients can still
+        // send an invalid empty string and receive a validation error.
+        $request = $this->request;
+        $body = $request->getParsedBody();
+        if (is_array($body) && ($body['phone'] ?? null) === '') {
+            unset($body['phone']);
+            $request = $request->withParsedBody($body);
+        }
+
         // Explicit mapping keeps the same authoritative ContactInput while
         // giving this action the values and violations needed to re-render.
-        $result = $this->inputs->mapResult($this->request, ContactInput::class);
+        $result = $this->inputs->mapResult($request, ContactInput::class);
         $token = $this->csrfToken();
 
         if (!$result->isValid()) {
