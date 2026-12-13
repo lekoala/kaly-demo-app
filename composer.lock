@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "26709a6693daf3080931eca736bfdadd",
+    "content-hash": "2719823d6092ff2676499d2f0d65228c",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -679,16 +679,16 @@
         },
         {
             "name": "lekoala/kaly",
-            "version": "dev-devin/1797152370-kaly-di-07-migration",
+            "version": "0.20.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "9fce2b7f732603ae12babd4840e6858b31ccfa55"
+                "reference": "3276a210a925831802cdf159ae719dff328c1270"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/9fce2b7f732603ae12babd4840e6858b31ccfa55",
-                "reference": "9fce2b7f732603ae12babd4840e6858b31ccfa55",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/3276a210a925831802cdf159ae719dff328c1270",
+                "reference": "3276a210a925831802cdf159ae719dff328c1270",
                 "shasum": ""
             },
             "require": {
@@ -773,10 +773,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly/issues",
-                "source": "https://github.com/lekoala/kaly/tree/devin/1797152370-kaly-di-07-migration"
+                "source": "https://github.com/lekoala/kaly/tree/0.20.0"
             },
-            "time": "2026-12-13T09:32:53+00:00",
-            "published-time": "2026-12-13T09:33:31+00:00"
+            "time": "2026-12-13T17:47:34+00:00",
+            "published-time": "2026-12-13T17:51:42+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
@@ -4678,16 +4678,16 @@
         },
         {
             "name": "lekoala/kaly-tests",
-            "version": "dev-devin/1797152666-kaly-di-07",
+            "version": "0.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "df30092203b7bb1e3ce40226c223c3e1f262ddf6"
+                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/df30092203b7bb1e3ce40226c223c3e1f262ddf6",
-                "reference": "df30092203b7bb1e3ce40226c223c3e1f262ddf6",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
+                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
                 "shasum": ""
             },
             "require": {
@@ -4746,10 +4746,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/devin/1797152666-kaly-di-07"
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.14.0"
             },
-            "time": "2026-12-13T09:15:30+00:00",
-            "published-time": "2026-12-13T09:16:02+00:00"
+            "time": "2026-12-13T17:46:13+00:00",
+            "published-time": "2026-12-13T17:51:22+00:00"
         },
         {
             "name": "marc-mabe/php-enum",
@@ -5676,10 +5676,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "lekoala/kaly": 20,
-        "lekoala/kaly-tests": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
