@@ -28,15 +28,12 @@ return static function (Module $module, Definitions $di): void {
 
     // The JSON body parser is generic; this application decides that the API
     // accepts objects only, because every v1 write body is an object.
-    $di->set(
-        JsonBodyParser::class,
-        static function (ContainerInterface $container): JsonBodyParser {
-            $streams = $container->get(StreamFactoryInterface::class);
-            if (!$streams instanceof StreamFactoryInterface) {
-                throw new \LogicException('The container must provide a PSR-17 stream factory');
-            }
+    $di->factory(JsonBodyParser::class, static function (ContainerInterface $container): JsonBodyParser {
+        $streams = $container->get(StreamFactoryInterface::class);
+        if (!$streams instanceof StreamFactoryInterface) {
+            throw new \LogicException('The container must provide a PSR-17 stream factory');
+        }
 
-            return new JsonBodyParser(allowArrays: false, streams: $streams);
-        },
-    );
+        return new JsonBodyParser(allowArrays: false, streams: $streams);
+    });
 };

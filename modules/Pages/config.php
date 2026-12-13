@@ -11,11 +11,8 @@ use Pages\PageUrlGenerator;
 // its resolver. There is no convention routing: an unknown page is a 404, not
 // a controller action.
 return static function (Module $module, Definitions $di): void {
-    $module
-        ->mount('/')
-        ->withoutConventionRouting()
-        ->resolver(PageResolver::class, priority: 500);
+    $module->mount('/')->withoutConventionRouting()->resolver(PageResolver::class, priority: 500);
 
     $di->bindConvention('Pages\\{name}Repository', 'Pages\\Infrastructure\\Dbal{name}Repository');
-    $di->set(PageUrlGenerator::class, new PageUrlGenerator('/'));
+    $di->instance(PageUrlGenerator::class, new PageUrlGenerator('/'));
 };

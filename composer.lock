@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a06043641eed0f52f66754b3cd6dbcdc",
+    "content-hash": "26709a6693daf3080931eca736bfdadd",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -679,23 +679,23 @@
         },
         {
             "name": "lekoala/kaly",
-            "version": "0.17.1",
+            "version": "dev-devin/1797152370-kaly-di-07-migration",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "2505a00500c1fcf814f57bfcd8114422cf2dac66"
+                "reference": "9fce2b7f732603ae12babd4840e6858b31ccfa55"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/2505a00500c1fcf814f57bfcd8114422cf2dac66",
-                "reference": "2505a00500c1fcf814f57bfcd8114422cf2dac66",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/9fce2b7f732603ae12babd4840e6858b31ccfa55",
+                "reference": "9fce2b7f732603ae12babd4840e6858b31ccfa55",
                 "shasum": ""
             },
             "require": {
                 "ext-fileinfo": "*",
                 "ext-mbstring": "*",
                 "lekoala/kaly-contracts": "^1.2",
-                "lekoala/kaly-di": "^0.6",
+                "lekoala/kaly-di": "^0.7",
                 "php": "^8.3",
                 "psr/clock": "^1.0",
                 "psr/container": "^1.1.2|^2.0.2",
@@ -711,7 +711,7 @@
                 "lekoala/kaly-tpl": "<0.4"
             },
             "require-dev": {
-                "carthage-software/mago": "1.61.0",
+                "carthage-software/mago": "1.63.2",
                 "composer/ca-bundle": "^1.5",
                 "infection/infection": "^0.35.8",
                 "latte/latte": "^3.1",
@@ -728,9 +728,9 @@
                 "bakame/tokei": "Local times, durations and circular time intervals",
                 "ext-intl": "Better slug transliteration in Kaly\\Util\\Str::slug",
                 "kriswallsmith/buzz": "Small PSR-18 HTTP client, through the http-client recipe",
-                "latte/latte": "Recommended template language, through Kaly\\View\\Adapter\\LatteRenderer (requires ^3.1)",
+                "latte/latte": "Template language with automatic contextual escaping, through Kaly\\View\\Adapter\\LatteRenderer (requires ^3.1)",
                 "lekoala/kaly-forms": "Server-rendered HTML forms with progressive enhancement, through the kaly-forms recipe",
-                "lekoala/kaly-tpl": "Lightweight native PHP templates, through Kaly\\View\\Adapter\\KalyTplRenderer (^0.6 for civil date and money formatting)",
+                "lekoala/kaly-tpl": "Default zero-configuration template engine once installed: lightweight native PHP templates through Kaly\\View\\Adapter\\KalyTplRenderer (^0.6 for civil date and money formatting)",
                 "nesbot/carbon": "Rich DateTime-compatible date and time manipulation",
                 "nyholm/psr7": "Recommended PSR-7 implementation for your application",
                 "phpunit/phpunit": "Required only for the fluent Kaly\\Test\\TestResponse assertions",
@@ -742,6 +742,9 @@
                 "twig/twig": "Supported template engine, through Kaly\\View\\Adapter\\TwigRenderer",
                 "web-auth/webauthn-lib": "WebAuthn/FIDO2 strong authentication and passkeys"
             },
+            "bin": [
+                "bin/kaly"
+            ],
             "type": "library",
             "autoload": {
                 "psr-4": {
@@ -770,9 +773,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly/issues",
-                "source": "https://github.com/lekoala/kaly/tree/0.17.1"
+                "source": "https://github.com/lekoala/kaly/tree/devin/1797152370-kaly-di-07-migration"
             },
-            "time": "2026-12-02T16:53:19+00:00"
+            "time": "2026-12-13T09:32:53+00:00",
+            "published-time": "2026-12-13T09:33:31+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
@@ -830,20 +834,21 @@
                 "issues": "https://github.com/lekoala/kaly-contracts/issues",
                 "source": "https://github.com/lekoala/kaly-contracts/tree/1.2.0"
             },
-            "time": "2026-11-29T08:03:01+00:00"
+            "time": "2026-11-29T08:03:01+00:00",
+            "published-time": "2026-11-29T08:03:09+00:00"
         },
         {
             "name": "lekoala/kaly-di",
-            "version": "0.6.1",
+            "version": "0.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-di.git",
-                "reference": "c998fd396d76b202943e28ffbb614f7b2ffa4310"
+                "reference": "1c44f67062e3c43d96f64a4da1e148965265d465"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/c998fd396d76b202943e28ffbb614f7b2ffa4310",
-                "reference": "c998fd396d76b202943e28ffbb614f7b2ffa4310",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/1c44f67062e3c43d96f64a4da1e148965265d465",
+                "reference": "1c44f67062e3c43d96f64a4da1e148965265d465",
                 "shasum": ""
             },
             "require": {
@@ -855,7 +860,7 @@
                 "psr/container-implementation": "1.0.0"
             },
             "require-dev": {
-                "carthage-software/mago": "1.60.2",
+                "carthage-software/mago": "^1.63",
                 "infection/infection": "^0.35.8",
                 "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^12.5"
@@ -886,9 +891,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-di/issues",
-                "source": "https://github.com/lekoala/kaly-di/tree/0.6.1"
+                "source": "https://github.com/lekoala/kaly-di/tree/0.7.0"
             },
-            "time": "2026-11-28T17:44:26+00:00"
+            "time": "2026-12-13T07:27:41+00:00",
+            "published-time": "2026-12-13T07:28:02+00:00"
         },
         {
             "name": "lekoala/kaly-forms",
@@ -1347,7 +1353,8 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00"
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
         },
         {
             "name": "psr/container",
@@ -1400,7 +1407,8 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00"
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -1726,7 +1734,8 @@
                 "issues": "https://github.com/php-fig/http-server-middleware/issues",
                 "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
             },
-            "time": "2023-04-11T06:14:47+00:00"
+            "time": "2023-04-11T06:14:47+00:00",
+            "published-time": "2023-04-11T06:15:22+00:00"
         },
         {
             "name": "psr/log",
@@ -1776,7 +1785,8 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00"
+            "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00"
         },
         {
             "name": "sentry/sentry",
@@ -3477,7 +3487,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:01:09+00:00"
+            "time": "2026-09-23T22:01:09+00:00",
+            "published-time": "2026-09-30T10:23:33+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -4667,20 +4678,20 @@
         },
         {
             "name": "lekoala/kaly-tests",
-            "version": "0.12.0",
+            "version": "dev-devin/1797152666-kaly-di-07",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "4f68d141e304c64338a2e5027ce9e495e421bbc2"
+                "reference": "df30092203b7bb1e3ce40226c223c3e1f262ddf6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/4f68d141e304c64338a2e5027ce9e495e421bbc2",
-                "reference": "4f68d141e304c64338a2e5027ce9e495e421bbc2",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/df30092203b7bb1e3ce40226c223c3e1f262ddf6",
+                "reference": "df30092203b7bb1e3ce40226c223c3e1f262ddf6",
                 "shasum": ""
             },
             "require": {
-                "lekoala/kaly-di": "^0.6",
+                "lekoala/kaly-di": "^0.7",
                 "php": "^8.3"
             },
             "require-dev": {
@@ -4735,10 +4746,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/0.12.0"
+                "source": "https://github.com/lekoala/kaly-tests/tree/devin/1797152666-kaly-di-07"
             },
-            "time": "2026-12-06T08:55:49+00:00",
-            "published-time": "2026-12-06T09:02:07+00:00"
+            "time": "2026-12-13T09:15:30+00:00",
+            "published-time": "2026-12-13T09:16:02+00:00"
         },
         {
             "name": "marc-mabe/php-enum",
@@ -5665,7 +5676,10 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "lekoala/kaly": 20,
+        "lekoala/kaly-tests": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
