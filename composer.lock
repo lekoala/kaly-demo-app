@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2719823d6092ff2676499d2f0d65228c",
+    "content-hash": "1d0faed6116e38164f460f180fd1c045",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -3900,16 +3900,16 @@
     "packages-dev": [
         {
             "name": "buggregator/trap",
-            "version": "1.25.0",
+            "version": "1.26.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/buggregator/trap.git",
-                "reference": "6909685f2114ac7339c5fae67ee6b8e1bf1bc340"
+                "reference": "424a8a5b22462d06a0dc685052b3f1da74136930"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/buggregator/trap/zipball/6909685f2114ac7339c5fae67ee6b8e1bf1bc340",
-                "reference": "6909685f2114ac7339c5fae67ee6b8e1bf1bc340",
+                "url": "https://api.github.com/repos/buggregator/trap/zipball/424a8a5b22462d06a0dc685052b3f1da74136930",
+                "reference": "424a8a5b22462d06a0dc685052b3f1da74136930",
                 "shasum": ""
             },
             "require": {
@@ -4021,7 +4021,7 @@
             ],
             "support": {
                 "issues": "https://github.com/buggregator/trap/issues",
-                "source": "https://github.com/buggregator/trap/tree/1.25.0"
+                "source": "https://github.com/buggregator/trap/tree/1.26.0"
             },
             "funding": [
                 {
@@ -4029,7 +4029,8 @@
                     "type": "boosty"
                 }
             ],
-            "time": "2026-11-27T12:27:17+00:00"
+            "time": "2026-12-04T18:52:00+00:00",
+            "published-time": "2026-12-04T18:52:20+00:00"
         },
         {
             "name": "carthage-software/mago",
