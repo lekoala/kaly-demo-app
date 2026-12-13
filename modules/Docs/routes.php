@@ -5,17 +5,15 @@ declare(strict_types=1);
 use Docs\Controller\ContactController;
 use Docs\Controller\DocsController;
 use Docs\Controller\HelpController;
-use Kaly\Core\Module;
+use Kaly\Core\ModuleConfig;
 use Kaly\Router\Routes;
 
-return static function (Module $module): void {
+return static function (ModuleConfig $module): void {
     $module->mount('docs');
 
     $module->routes(static function (Routes $routes): void {
         $routes->get('/', [DocsController::class, 'index'])->name('index');
-        $routes->get('/guides/{slug}', [DocsController::class, 'guide'])
-            ->name('guide')
-            ->where('slug', '[a-z0-9-]+');
+        $routes->get('/guides/{slug}', [DocsController::class, 'guide'])->name('guide')->where('slug', '[a-z0-9-]+');
 
         $routes->get('/contact', [ContactController::class, 'form'])->name('contact');
         $routes->post('/contact', [ContactController::class, 'submitAction'])->name('contact.submit');
