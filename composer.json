@@ -63,7 +63,7 @@
         "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php --without=buggregator",
         "test:buggregator": "kaly-tests --bootstrap=tests/bootstrap.php --requires=buggregator",
         "test:changed": "kaly-tests --bootstrap=tests/bootstrap.php --changed --without=buggregator",
-        "test:plan": "kaly-tests --bootstrap=tests/bootstrap.php --changed --plan --without=buggregator",
+        "test:plan": "kaly-tests plan --bootstrap=tests/bootstrap.php --changed --without=buggregator",
         "analyse": "mago analyze",
         "guard": "mago guard src modules",
         "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read --only kaly/no-source-scan-test --only kaly/prefer-list-helper --only kaly/no-nested-array-pipeline",
