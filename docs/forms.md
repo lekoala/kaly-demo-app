@@ -27,10 +27,10 @@ and never names a CSS class. The renderer and its profile are injected at the
 composition root (`bootstrap.php`):
 
 ```php
-$di->set(FormFactory::class, new FormFactory(
+$di->instance(FormFactory::class, new FormFactory(
     profile: new RenderProfile(new ActualTheme(), NodeRendererRegistry::defaults()),
 ));
-$di->set(Fields::class, new Fields());
+$di->instance(Fields::class, new Fields());
 ```
 
 The controller uses the explicit mapping path so it can rebuild the same form

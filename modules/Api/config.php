@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Api\Http\ApiRequestPolicy;
-use Kaly\Core\Module;
+use Kaly\Core\ModuleConfig;
 use Kaly\Di\Definitions;
 use Kaly\Http\Middleware\JsonBodyParser;
 use Psr\Container\ContainerInterface;
@@ -16,7 +16,7 @@ use Psr\Http\Message\StreamFactoryInterface;
  * table and its own request policy. It composes the Pages CMS and the Docs
  * contact workflow instead of duplicating them.
  */
-return static function (Module $module, Definitions $di): void {
+return static function (ModuleConfig $module, Definitions $di): void {
     $module
         ->mount('api')
         // Explicit routes only: an API whose reachability depends on public
@@ -28,15 +28,12 @@ return static function (Module $module, Definitions $di): void {
 
     // The JSON body parser is generic; this application decides that the API
     // accepts objects only, because every v1 write body is an object.
-    $di->set(
-        JsonBodyParser::class,
-        static function (ContainerInterface $container): JsonBodyParser {
-            $streams = $container->get(StreamFactoryInterface::class);
-            if (!$streams instanceof StreamFactoryInterface) {
-                throw new \LogicException('The container must provide a PSR-17 stream factory');
-            }
+    $di->factory(JsonBodyParser::class, static function (ContainerInterface $container): JsonBodyParser {
+        $streams = $container->get(StreamFactoryInterface::class);
+        if (!$streams instanceof StreamFactoryInterface) {
+            throw new \LogicException('The container must provide a PSR-17 stream factory');
+        }
 
-            return new JsonBodyParser(allowArrays: false, streams: $streams);
-        },
-    );
+        return new JsonBodyParser(allowArrays: false, streams: $streams);
+    });
 };

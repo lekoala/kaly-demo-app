@@ -97,7 +97,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
     }
 
     $tracer = $sentryDsn !== '' ? new SentryTracer() : new NoopTracer();
-    $di->set(Tracer::class, $tracer);
+    $di->instance(Tracer::class, $tracer);
 
     $logger = LoggerFactory::create(
         (string) Env::get('MONOLOG_SOCKET_URL', ''),
@@ -124,7 +124,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
         (string) Env::get('PROFILER_CLOCK', 'wall'),
         (string) Env::get('BUGGREGATOR_PROJECT', ''),
     );
-    $di->set(Profiler::class, $profiler);
+    $di->instance(Profiler::class, $profiler);
     if ($profilerEndpoint !== '') {
         $app->middleware()->incoming(new ProfilingMiddleware($profiler, $tracer, $environment));
     }
@@ -142,7 +142,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
     $di->parameters(WorkerConfig::class, queues: Env::getList('WORKER_QUEUES', ['contact']));
     $di->parametersFromEnv(WorkerConfig::class, 'WORKER');
 
-    $di->set(Connection::class, static function (ContainerInterface $c): Connection {
+    $di->factory(Connection::class, static function (ContainerInterface $c): Connection {
         /** @var DatabaseConfig $config */
         $config = $c->get(DatabaseConfig::class);
 
@@ -151,14 +151,14 @@ $app->configure(static function (Definitions $di) use ($app): void {
 
     $di->bind(UnitOfWork::class, DbalUnitOfWork::class);
 
-    $di->set(MailerInterface::class, static function (ContainerInterface $c): MailerInterface {
+    $di->factory(MailerInterface::class, static function (ContainerInterface $c): MailerInterface {
         /** @var MailerConfig $config */
         $config = $c->get(MailerConfig::class);
 
         return new Mailer(Transport::fromDsn($config->dsn));
     });
 
-    $di->set(ClientInterface::class, static function (ContainerInterface $c): ClientInterface {
+    $di->factory(ClientInterface::class, static function (ContainerInterface $c): ClientInterface {
         $options = [
             'timeout' => Env::getFloat('HTTP_CLIENT_TIMEOUT', 5.0),
             'max_duration' => Env::getFloat('HTTP_CLIENT_MAX_DURATION', 10.0),
@@ -193,18 +193,18 @@ $app->configure(static function (Definitions $di) use ($app): void {
         Env::getString('CRM_ENDPOINT', '') === '' ? NullCrmNotifier::class : HttpCrmNotifier::class,
     );
 
-    $di->set(ViewEngine::class, new ViewEngine(__DIR__ . '/templates'));
+    $di->instance(ViewEngine::class, new ViewEngine(__DIR__ . '/templates'));
     $di->bind(RendererInterface::class, KalyTplRenderer::class);
 
     // Form presentation is an environment decision: Actual CSS is a theme and
     // a render profile, never a dependency of a form definition.
-    $di->set(
+    $di->instance(
         FormFactory::class,
         new FormFactory(profile: new RenderProfile(new ActualTheme(), NodeRendererRegistry::defaults())),
     );
-    $di->set(Fields::class, new Fields());
+    $di->instance(Fields::class, new Fields());
 
-    $di->set(TaskRegistry::class, static fn(): TaskRegistry => new TaskRegistry()->register(
+    $di->factory(TaskRegistry::class, static fn(): TaskRegistry => new TaskRegistry()->register(
         'contact.acknowledge',
         SendContactAcknowledgement::class,
         queue: 'contact',

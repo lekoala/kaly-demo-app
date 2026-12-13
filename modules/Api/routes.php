@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Api\OpenApiController;
 use Api\V1\ContactController;
 use Api\V1\PageController;
-use Kaly\Core\Module;
+use Kaly\Core\ModuleConfig;
 use Kaly\Router\Routes;
 
-return static function (Module $module): void {
+return static function (ModuleConfig $module): void {
     $module->routes(static function (Routes $routes): void {
         // Versioning is a group, not a module: v2 will expose other
         // representations of the same application, with its own policy.

@@ -99,7 +99,7 @@ final readonly class BuggregatorProbe
             /** @var App $app */
             $app = require dirname(__DIR__, 2) . '/bootstrap.php';
             $app->configure(static function (Definitions $di) use ($database): void {
-                $di->set(DatabaseConfig::class, new DatabaseConfig($database->url()));
+                $di->instance(DatabaseConfig::class, new DatabaseConfig($database->url()));
             });
             $app->boot();
 

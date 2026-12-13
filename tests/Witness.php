@@ -62,7 +62,7 @@ final readonly class Witness
             // The application reads DATABASE_URL at the composition root; the
             // worker-specific database is injected here instead of mutating
             // the process environment.
-            $di->set(DatabaseConfig::class, new DatabaseConfig($database->url()));
+            $di->instance(DatabaseConfig::class, new DatabaseConfig($database->url()));
             $di->rebind(MailerInterface::class, $mailer);
             $di->rebind(SmsSender::class, $sms);
             $di->rebind(CrmNotifier::class, $crm);
