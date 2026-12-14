@@ -4,14 +4,14 @@ The demo uses Mago 1.66.3 and kaly-mago 0.4 as executable architecture documenta
 
 ## Fast project checks
 
-`composer test` runs, in order:
+`composer test:quick` runs the fast loop: native Mago analysis without architectural contracts, Guard and the Kaly lint policies. `composer test` is the full gate:
 
-1. `composer analyse` — native Mago analysis;
+1. `composer analyse:architecture` — native analysis plus the kaly-mago architectural contracts;
 2. `composer guard` — native perimeter and structural architecture rules;
 3. `composer lint:kaly` — project-specific Kaly lint policies;
 4. `composer test:suite` — the behavioral suite.
 
-The first three are fast enough for a normal pre-review loop. The behavioral suite remains necessary because static analysis does not prove rollback, retry timing, rendering or contract behavior.
+`composer analyse` remains the tightest feedback loop. Architectural analysis is explicitly opt-in through `mago-architecture.toml`, which extends the base configuration and starts the same worker with `--architecture`; it therefore has no overhead in the quick loop, and when enabled all declared contracts are enforced. The behavioral suite remains necessary because static analysis does not prove rollback, retry timing, rendering or contract behavior.
 
 ## Native analyzer options
 
@@ -56,6 +56,16 @@ These are deliberate rejections, not missing configuration.
 
 `UnitOfWork::transactionally()` already demonstrates native generics: the operation's `T` is the transaction result. This is preferred over a helper-specific type system.
 
+## Kaly architectural contracts
+
+Two contracts protect existing application boundaries; they are not a catalogue of every kaly-mago feature.
+
+`ContactMessageRepository::add()` is annotated `#[RestrictedTo(SubmitContactMessage::class)]`. The repository interface can still count messages for tests and diagnostics, but the write primitive belongs to the transactional use case. An API controller or another module cannot insert a contact message without the acknowledgement task participating in the same transaction.
+
+`Witness`, `RecordingMailer` and `RecordingSmsSender` are annotated `#[TestOnly]`. They implement or expose real test seams, but production code must not depend on them. The test perimeter is file-based, not name-based: `tests/Support/` is the explicit `test-support` category and the rest of `tests/` is `test`; both categories are authorized in `ArchitecturePolicy::testSourceCategories`. `src/`, `modules/` and the other application roots are descriptive production categories and receive no test-only access.
+
+The contracts compose independently: test code is not exempt from `RestrictedTo`, and a `TestOnly` class is not automatically an authorized caller merely because it carries the attribute.
+
 ## Guard
 
 The existing perimeter rules remain the module boundary model:
@@ -88,6 +98,8 @@ Each row below was introduced temporarily, verified, then reverted. The commands
 | Remove the explicit trusted-HTML wrapper in the contact template | `composer lint:kaly` | `kaly/tpl-escaped-output`, failing the lint command |
 | Add an extra public method to a controller | `composer guard` | `only-public-methods` |
 | Add a `Pages -> Docs` dependency | `composer guard` | `disallowed-parameter-type` |
+| Write a contact message directly from the API instead of through `SubmitContactMessage` | `composer analyse:architecture` | `kaly/restricted-access` |
+| Inject `RecordingMailer` into production notification code | `composer analyse:architecture` | `kaly/test-only-access` |
 | Make task dispatch fail after inserting the contact message | `composer test:suite` | the existing `dispatch failure rolls back the message` test proves the transaction rollback |
 
-The first seven proofs are static. The last one is deliberately behavioral: neither Mago nor kaly-mago should claim to prove transactional rollback statically.
+All but the last proof are static. The last one is deliberately behavioral: neither Mago nor kaly-mago should claim to prove transactional rollback statically.

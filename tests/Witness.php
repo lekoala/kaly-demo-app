@@ -15,6 +15,7 @@ use App\Tests\Support\SuspendingProbe;
 use App\Tests\Support\TestDatabase;
 use Doctrine\DBAL\Connection;
 use Kaly\Core\App;
+use Kaly\Mago\Attribute\TestOnly;
 use Kaly\Di\Definitions;
 use Kaly\Di\Injector;
 use Kaly\Tasks\Connection\DoctrineConnection;
@@ -33,6 +34,7 @@ use Symfony\Component\Mailer\MailerInterface;
  * are replaced, so container bindings, routing, persistence and the task
  * worker are exercised as in production.
  */
+#[TestOnly]
 final readonly class Witness
 {
     public function __construct(

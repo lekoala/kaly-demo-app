@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use Kaly\Mago\Attribute\TestOnly;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Mime\RawMessage;
  * The real MailerInterface contract, without a network: the application
  * service, the container binding and the task invocation stay exercised.
  */
+#[TestOnly]
 final class RecordingMailer implements MailerInterface
 {
     /**
