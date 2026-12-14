@@ -91,7 +91,7 @@ return [
             ],
         ])->response();
 
-        $witness->mailer->failure = new RuntimeException('The mail transport is down');
+        $witness->mailer->failure = new Symfony\Component\Mailer\Exception\TransportException('The mail transport is down');
         expect($witness->runWorker())->toBe(1);
 
         expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('pending');
@@ -187,9 +187,13 @@ return [
             $repository,
             new DbalUnitOfWork($connection),
             new class implements TaskDispatcher {
+                /**
+                 * @throws InvalidArgumentException
+                 */
+                #[\Override]
                 public function dispatch(object $task): void
                 {
-                    throw new RuntimeException('The queue is unavailable');
+                    throw new InvalidArgumentException('The queue is unavailable');
                 }
             },
             new Kaly\Clock\FrozenClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')),
@@ -197,7 +201,7 @@ return [
         );
 
         expect(static fn(): string => $useCase(new ContactInput('Ada', 'ada@example.test', 'This must not survive.')))
-            ->toThrow(RuntimeException::class);
+            ->toThrow(InvalidArgumentException::class);
 
         // The message insert and the task dispatch share one transaction.
         expect($repository->count())->toBe(0);

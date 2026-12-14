@@ -23,6 +23,7 @@ final readonly class SentryRequestMiddleware implements MiddlewareInterface
         private string $environment,
     ) {}
 
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $context = HttpContext::tryFrom($request);

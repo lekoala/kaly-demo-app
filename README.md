@@ -19,15 +19,15 @@ package: it is not published on Packagist and is meant to be cloned and run.
 - `lekoala/kaly` 0.20, `lekoala/kaly-di` 0.7, `lekoala/kaly-tasks` 0.8
 - `lekoala/kaly-forms` 0.3 for form presentation
 - Doctrine DBAL 4 and Doctrine Migrations 3
-- Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.6.2
+- Symfony Mailer, Nyholm PSR-7, `lekoala/kaly-tpl` 0.7
 - Actual CSS 0.22.0, vendored as local assets, for the page and form theme
 - OpenAPI 3.1 contract and `league/openapi-psr7-validator` 0.24 for contract tests
 - Sentry 4 and Monolog 3 for the opt-in development telemetry
-- `lekoala/kaly-tests` 0.14, `lekoala/kaly-mago` 0.3 (lint rules), Mago 1.62 (analysis and Guard)
+- `lekoala/kaly-tests` 0.14, `lekoala/kaly-mago` 0.4 (lint rules), Mago 1.66.3 (analysis and Guard)
 - Buggregator 2.17.1 and `buggregator/trap` 1.26 in the development environment
 
-`kaly` 0.20, `kaly-forms` 0.3, `kaly-mago` 0.3, `kaly-tests` 0.14 and
-`kaly-tpl` 0.6.2 are consumed from their released lines for this integration.
+`kaly` 0.20, `kaly-forms` 0.3, `kaly-mago` 0.4, `kaly-tests` 0.14 and
+`kaly-tpl` 0.7 are consumed from their released lines for this integration.
 
 ## Modules
 
@@ -303,12 +303,12 @@ runs with `--workers=2`: **86 passed, 402 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 
-**Static analysis.** `composer analyse` runs Mago. `composer guard` checks the
-module perimeter: `Pages` may depend on Kaly and itself; `Docs` may also use
-`Pages` and application infrastructure; `Api` may compose `Docs` and `Pages`. `composer lint:kaly` runs the opt-in
-`kaly/no-exit`, `kaly/no-implicit-clock-read`, `kaly/no-source-scan-test`,
-`kaly/prefer-list-helper` and `kaly/no-nested-array-pipeline` rules from
-`kaly-mago`. All of these checks run in `composer test`.
+**Static analysis.** `composer analyse` runs Mago with the project's native
+analyzer policy, `composer guard` checks the module perimeter and controller
+structure, and `composer lint:kaly` runs the opt-in kaly-mago rules including
+the template escaping policy. The adopted options, rejected options and
+mutation proofs are documented in [`docs/static-analysis.md`](docs/static-analysis.md).
+All of these checks run in `composer test`.
 
 **Template docblocks.** Mago scans `.phtml` templates as well as `.php` files.
 Each template carries a kaly-tpl managed header marked `@kaly-template`, with

@@ -17,11 +17,16 @@ use Kaly\Tasks\Store\PostgresTaskStore;
  */
 final class Version20261114000000 extends AbstractMigration
 {
+    #[\Override]
     public function getDescription(): string
     {
         return 'Create pages, contact_messages and the kaly_tasks queue';
     }
 
+    /**
+     * @throws \Doctrine\DBAL\Exception
+     */
+    #[\Override]
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'
@@ -50,6 +55,10 @@ final class Version20261114000000 extends AbstractMigration
         }
     }
 
+    /**
+     * @throws \Doctrine\DBAL\Exception
+     */
+    #[\Override]
     public function down(Schema $schema): void
     {
         $this->addSql('DROP TABLE IF EXISTS kaly_tasks');

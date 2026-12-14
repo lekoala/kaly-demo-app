@@ -13,6 +13,10 @@ final class RecordingSmsSender implements SmsSender
      */
     private array $messages = [];
 
+    /**
+     * @throws void
+     */
+    #[\Override]
     public function send(string $to, string $body, string $correlationId): void
     {
         $this->messages[] = [

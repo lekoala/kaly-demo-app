@@ -12,6 +12,7 @@ final readonly class DbalContactMessageRepository implements ContactMessageRepos
         private Connection $connection,
     ) {}
 
+    #[\Override]
     public function add(ContactMessage $message): void
     {
         $this->connection->insert('contact_messages', [
@@ -24,6 +25,7 @@ final readonly class DbalContactMessageRepository implements ContactMessageRepos
         ]);
     }
 
+    #[\Override]
     public function count(): int
     {
         return (int) $this->connection->fetchOne('SELECT COUNT(*) FROM contact_messages');

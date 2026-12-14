@@ -1,21 +1,30 @@
 #:schema vendor/carthage-software/mago/schema.json
-version = "1.62"
+version = "1.66"
 php-version = "8.4"
 
 [source]
 paths = ["bootstrap.php", "src", "modules", "migrations", "bin", "public", "tests", "templates"]
 includes = ["vendor"]
-excludes = ["var", "temp", ".kaly-tests"]
+excludes = ["var", "temp", ".kaly-tests", "**/scaffold/**"]
 extensions = ["php", "phtml"]
 
 [analyzer]
-minimum-fail-level = "error"
+minimum-fail-level = "warning"
+baseline = ".mago/analyzer-baseline.toml"
+check-missing-override = true
+check-name-casing = true
+check-use-statements = true
+check-property-initialization = true
+check-missing-type-hints = true
+find-overly-wide-return-types = true
+strict-list-index-checks = true
+check-throw-type-covariance = true
 
 [extension-hosts.kaly]
 command = ["php", ".mago/worker.php"]
 
 [guard]
-mode = "perimeter"
+mode = "default"
 
 [guard.perimeter.layers]
 kaly-foundations = ["@native", "Kaly\\**", "Psr\\**", "Doctrine\\**"]
@@ -45,3 +54,24 @@ reason = "The API is an exposure surface that composes the Docs contact workflow
 namespace = "App\\"
 permit = ["@all"]
 reason = "Application infrastructure is the composition layer."
+
+[[guard.structural.rules]]
+on = 'Docs\Controller\**'
+target = 'class'
+must-be-final = true
+only-public-methods = ['__construct', 'form', 'submitAction', 'sent', 'index', 'guide', 'failure']
+reason = 'HTTP controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'
+
+[[guard.structural.rules]]
+on = 'Api\OpenApiController'
+target = 'class'
+must-be-final = true
+only-public-methods = ['__construct', 'spec', 'docs']
+reason = 'API controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'
+
+[[guard.structural.rules]]
+on = 'Api\V1\**'
+target = 'class'
+must-be-final = true
+only-public-methods = ['__construct', 'submit', 'show']
+reason = 'API controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'

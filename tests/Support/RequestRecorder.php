@@ -20,6 +20,7 @@ final class RequestRecorder implements MiddlewareInterface
 {
     public ?ServerRequestInterface $last = null;
 
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $this->last = $request;

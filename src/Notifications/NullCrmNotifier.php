@@ -12,6 +12,7 @@ final readonly class NullCrmNotifier implements CrmNotifier
         private LoggerInterface $logger,
     ) {}
 
+    #[\Override]
     public function notify(string $correlationId, string $email, ?string $phone): CrmResult
     {
         $this->logger->info('CRM notification disabled, event not sent', ['correlation_id' => $correlationId]);

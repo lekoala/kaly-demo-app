@@ -12,4 +12,4 @@ $v->title('Contact — Docs');
 <h1>Contact</h1>
 <p>The form is defined once with <code>kaly-forms</code>. Kaly maps and validates the typed <code>ContactInput</code>; submitting stores the message and its acknowledgement task in one transaction.</p>
 
-<?= $form ?>
+<?= $v->html($form->toHtml()->value()) ?>

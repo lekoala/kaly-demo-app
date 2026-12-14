@@ -83,17 +83,17 @@ return [
             if (!is_resource($process)) {
                 throw new RuntimeException('Cannot start the database probe');
             }
-            if (!is_resource($pipes[0] ?? null)) {
+            if (!is_resource($pipes[0])) {
                 throw new RuntimeException('Cannot open the probe stdin');
             }
             fclose($pipes[0]);
-            $processes[] = ['process' => $process, 'pipes' => $pipes, 'run' => (string) $entry['run']];
+            $processes[] = ['process' => $process, 'pipes' => $pipes, 'run' => $entry['run']];
         }
 
         $names = [];
         foreach ($processes as $entry) {
-            $stdoutPipe = $entry['pipes'][1] ?? null;
-            $stderrPipe = $entry['pipes'][2] ?? null;
+            $stdoutPipe = $entry['pipes'][1];
+            $stderrPipe = $entry['pipes'][2];
             if (!is_resource($stdoutPipe) || !is_resource($stderrPipe)) {
                 throw new RuntimeException('Cannot read the probe output');
             }

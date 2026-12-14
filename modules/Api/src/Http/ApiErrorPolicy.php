@@ -24,6 +24,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 final readonly class ApiErrorPolicy implements MiddlewareInterface
 {
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if (!$this->owns($request->getUri()->getPath())) {

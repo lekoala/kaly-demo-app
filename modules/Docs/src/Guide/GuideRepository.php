@@ -15,7 +15,7 @@ final class GuideRepository
     /**
      * @var array<string,array{title:string,summary:string,body:string}>
      */
-    private const GUIDES = [
+    private const array GUIDES = [
         'getting-started' => [
             'title' => 'Getting started',
             'summary' => 'Boot the application, migrate the database and read the first page.',

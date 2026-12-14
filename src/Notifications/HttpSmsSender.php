@@ -28,6 +28,10 @@ final readonly class HttpSmsSender implements SmsSender
         private LoggerInterface $logger,
     ) {}
 
+    /**
+     * @throws SmsDeliveryException
+     */
+    #[\Override]
     public function send(string $to, string $body, string $correlationId): void
     {
         $this->tracer->span('sms.send', 'SMS acknowledgement', ['correlation_id' => $correlationId], function () use (

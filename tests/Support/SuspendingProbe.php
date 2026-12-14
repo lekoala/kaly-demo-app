@@ -27,6 +27,7 @@ final class SuspendingProbe implements MiddlewareInterface
      */
     public array $after = [];
 
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $label = $request->getHeaderLine('X-Probe');

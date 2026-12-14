@@ -21,6 +21,7 @@ use function Sentry\trace;
  */
 final readonly class SentryTracer implements Tracer
 {
+    #[\Override]
     public function span(string $op, string $description, array $attributes, callable $callback): mixed
     {
         $context = SpanContext::make()->setOp($op)->setDescription($description)->setData($attributes);
@@ -28,6 +29,7 @@ final readonly class SentryTracer implements Tracer
         return trace(static fn(): mixed => $callback(), $context);
     }
 
+    #[\Override]
     public function transaction(string $name, array $attributes, callable $callback): mixed
     {
         $context = TransactionContext::make()->setName($name)->setOp('http.server')->setData($attributes);
@@ -35,6 +37,7 @@ final readonly class SentryTracer implements Tracer
         return $this->runTransaction($context, $callback);
     }
 
+    #[\Override]
     public function continue(
         string $name,
         array $attributes,
@@ -52,16 +55,19 @@ final readonly class SentryTracer implements Tracer
         return $this->runTransaction($context, $callback);
     }
 
+    #[\Override]
     public function traceId(): ?string
     {
         return $this->currentSpan()?->getTraceId()->__toString();
     }
 
+    #[\Override]
     public function traceparent(): ?string
     {
         return $this->currentSpan()?->toTraceparent();
     }
 
+    #[\Override]
     public function baggage(): ?string
     {
         return $this->currentSpan()?->toBaggage();

@@ -12,6 +12,10 @@ final readonly class NullSmsSender implements SmsSender
         private LoggerInterface $logger,
     ) {}
 
+    /**
+     * @throws void
+     */
+    #[\Override]
     public function send(string $to, string $body, string $correlationId): void
     {
         $this->logger->info('SMS disabled, message not sent', ['correlation_id' => $correlationId]);
