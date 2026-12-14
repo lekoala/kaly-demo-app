@@ -55,16 +55,22 @@
     "scripts": {
         "serve": "php -S 127.0.0.1:8080 -t public public/router.php",
         "test": [
-            "@analyse",
+            "@analyse:architecture",
             "@guard",
             "@lint:kaly",
             "@test:suite"
+        ],
+        "test:quick": [
+            "@analyse",
+            "@guard",
+            "@lint:kaly"
         ],
         "test:suite": "kaly-tests --bootstrap=tests/bootstrap.php --without=buggregator",
         "test:buggregator": "kaly-tests --bootstrap=tests/bootstrap.php --requires=buggregator",
         "test:changed": "kaly-tests --bootstrap=tests/bootstrap.php --changed --without=buggregator",
         "test:plan": "kaly-tests plan --bootstrap=tests/bootstrap.php --changed --without=buggregator",
         "analyse": "mago analyze",
+        "analyse:architecture": "KALY_ARCHITECTURE=1 mago analyze",
         "guard": "mago guard src modules",
         "lint:kaly": "mago lint --only kaly/no-exit --only kaly/no-implicit-clock-read --only kaly/no-source-scan-test --only kaly/prefer-list-helper --only kaly/no-nested-array-pipeline --only kaly/tpl-escaped-output --minimum-fail-level warning",
         "migrate": "@php bin/migrate.php",

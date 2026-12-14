@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Notifications\SmsSender;
+use Kaly\Mago\Attribute\TestOnly;
 
+#[TestOnly]
 final class RecordingSmsSender implements SmsSender
 {
     /**

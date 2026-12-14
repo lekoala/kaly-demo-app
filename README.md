@@ -303,12 +303,16 @@ runs with `--workers=2`: **86 passed, 402 assertions**, no residual
 `kaly_demo_app_test_r*` database. Worker scope supplies the contexts; the
 application owns the external state. See [`docs/api.md`](docs/api.md).
 
-**Static analysis.** `composer analyse` runs Mago with the project's native
-analyzer policy, `composer guard` checks the module perimeter and controller
-structure, and `composer lint:kaly` runs the opt-in kaly-mago rules including
-the template escaping policy. The adopted options, rejected options and
-mutation proofs are documented in [`docs/static-analysis.md`](docs/static-analysis.md).
-All of these checks run in `composer test`.
+**Static analysis.** `composer analyse` is the fast native Mago loop, while
+`composer analyse:architecture` also enforces the two application-owned
+kaly-mago contracts: the contact write primitive restricted to its transactional
+use case, and the recording test doubles restricted to test sources.
+`composer guard` checks the module perimeter and controller structure, and
+`composer lint:kaly` runs the opt-in kaly-mago rules including the template
+escaping policy. The adopted options, rejected options and mutation proofs are
+documented in [`docs/static-analysis.md`](docs/static-analysis.md). The full
+checks run in `composer test`; `composer test:quick` keeps the non-architectural
+loop explicit.
 
 **Template docblocks.** Mago scans `.phtml` templates as well as `.php` files.
 Each template carries a kaly-tpl managed header marked `@kaly-template`, with
