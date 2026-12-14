@@ -11,7 +11,7 @@ The demo uses Mago 1.66.3 and kaly-mago 0.4 as executable architecture documenta
 3. `composer lint:kaly` — project-specific Kaly lint policies;
 4. `composer test:suite` — the behavioral suite.
 
-`composer analyse` remains the tightest feedback loop. Architectural analysis is explicitly opt-in through `KALY_ARCHITECTURE=1`, so it has no overhead in the quick loop; when enabled, all declared contracts are enforced. The behavioral suite remains necessary because static analysis does not prove rollback, retry timing, rendering or contract behavior.
+`composer analyse` remains the tightest feedback loop. Architectural analysis is explicitly opt-in through `mago-architecture.toml`, which extends the base configuration and starts the same worker with `--architecture`; it therefore has no overhead in the quick loop, and when enabled all declared contracts are enforced. The behavioral suite remains necessary because static analysis does not prove rollback, retry timing, rendering or contract behavior.
 
 ## Native analyzer options
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $architecture = false;
-if (getenv('KALY_ARCHITECTURE') === '1') {
+if (in_array('--architecture', $argv, true)) {
     $architecture = new Kaly\Mago\Architecture\ArchitecturePolicy(
         sourceCategories: [
             'test-support' => ['tests/Support/'],
