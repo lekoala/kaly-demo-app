@@ -63,8 +63,15 @@ only-public-methods = ['__construct', 'form', 'submitAction', 'sent', 'index', '
 reason = 'HTTP controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'
 
 [[guard.structural.rules]]
-on = 'Api\**Controller'
+on = 'Api\OpenApiController'
 target = 'class'
 must-be-final = true
-only-public-methods = ['__construct', 'submit', 'show', 'spec', 'docs']
+only-public-methods = ['__construct', 'spec', 'docs']
+reason = 'API controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'
+
+[[guard.structural.rules]]
+on = 'Api\V1\**'
+target = 'class'
+must-be-final = true
+only-public-methods = ['__construct', 'submit', 'show']
 reason = 'API controllers expose route actions; additional public responsibilities must be an explicit architectural decision.'
