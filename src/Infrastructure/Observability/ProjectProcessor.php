@@ -17,6 +17,7 @@ final readonly class ProjectProcessor implements ProcessorInterface
         private string $project,
     ) {}
 
+    #[\Override]
     public function __invoke(LogRecord $record): LogRecord
     {
         if ($this->project === '') {

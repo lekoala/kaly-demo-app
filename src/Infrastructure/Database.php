@@ -17,7 +17,7 @@ use Doctrine\DBAL\Tools\DsnParser;
  */
 final class Database
 {
-    public const DEFAULT_DSN = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_demo_app';
+    public const string DEFAULT_DSN = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_demo_app';
 
     public static function connect(string $dsn): Connection
     {
@@ -30,10 +30,10 @@ final class Database
     public static function parameters(string $dsn): array
     {
         /** @var array{driver: 'pdo_pgsql', dbname?: string, host?: string, port?: int, user?: string, password?: string} $parameters */
-        $parameters = (new DsnParser([
+        $parameters = new DsnParser([
             'postgres' => 'pdo_pgsql',
             'postgresql' => 'pdo_pgsql',
-        ]))->parse($dsn);
+        ])->parse($dsn);
 
         return $parameters;
     }

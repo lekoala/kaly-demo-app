@@ -28,6 +28,7 @@ final readonly class HttpCrmNotifier implements CrmNotifier
         private LoggerInterface $logger,
     ) {}
 
+    #[\Override]
     public function notify(string $correlationId, string $email, ?string $phone): CrmResult
     {
         return $this->tracer->span(

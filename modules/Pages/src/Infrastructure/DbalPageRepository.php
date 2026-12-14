@@ -13,15 +13,14 @@ final readonly class DbalPageRepository implements PageRepository
 {
     public function __construct(
         private Connection $connection,
-    ) {
-    }
+    ) {}
 
+    #[\Override]
     public function findByPath(string $path): ?Page
     {
-        $row = $this->connection->fetchAssociative(
-            'SELECT id, path, title, body, updated_at FROM pages WHERE path = ?',
-            [$path],
-        );
+        $row = $this->connection->fetchAssociative('SELECT id, path, title, body, updated_at FROM pages WHERE path = ?', [
+            $path,
+        ]);
 
         if ($row === false) {
             return null;

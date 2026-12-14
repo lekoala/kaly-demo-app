@@ -37,12 +37,11 @@ final readonly class SendContactAcknowledgement
             $this->baggage,
             function () use ($mail, $sms, $crm): void {
                 $result = $crm->notify($this->messageId, $this->email, $this->phone);
-                if ($result === CrmResult::Rejected) {
-                    throw new PermanentFailure('The CRM rejected the contact acknowledgement');
-                }
-                if ($result === CrmResult::Retryable) {
-                    throw new RetryLater(10, 'The CRM is temporarily unavailable');
-                }
+                match ($result) {
+                    CrmResult::Accepted => null,
+                    CrmResult::Rejected => throw new PermanentFailure('The CRM rejected the contact acknowledgement'),
+                    CrmResult::Retryable => throw new RetryLater(10, 'The CRM is temporarily unavailable'),
+                };
 
                 $mail->send($this->email, $this->name, $this->messageId);
 

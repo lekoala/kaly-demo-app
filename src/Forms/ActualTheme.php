@@ -25,6 +25,7 @@ final readonly class ActualTheme implements FormTheme, RequiredMarkerProvider
     /**
      * @return array<string,string|int|float|bool|null>
      */
+    #[\Override]
     public function attributes(RenderPart $part, ?FormNode $node, ThemeContext $context): array
     {
         return match ($part) {
@@ -50,6 +51,7 @@ final readonly class ActualTheme implements FormTheme, RequiredMarkerProvider
      * marker is visual only: the native or deferred required attribute remains
      * the accessible indication.
      */
+    #[\Override]
     public function requiredMarker(Field $field, ThemeContext $context): ?Html
     {
         return new Html(' <span class="required-mark" aria-hidden="true">*</span>');

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Observability;
 
 final readonly class NoopProfiler implements Profiler
 {
+    #[\Override]
     public function profile(string $name, array $tags, callable $callback): mixed
     {
         return $callback();

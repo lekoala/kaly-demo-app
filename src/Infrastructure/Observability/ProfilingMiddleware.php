@@ -23,6 +23,7 @@ final readonly class ProfilingMiddleware implements MiddlewareInterface
         private string $environment,
     ) {}
 
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $tags = ['environment' => $this->environment];

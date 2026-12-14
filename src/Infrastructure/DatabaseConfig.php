@@ -13,10 +13,9 @@ namespace App\Infrastructure;
  */
 final readonly class DatabaseConfig
 {
-    public const DEFAULT_URL = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_demo_app';
+    public const string DEFAULT_URL = 'postgresql://kaly:kaly@127.0.0.1:55433/kaly_demo_app';
 
     public function __construct(
         public string $url = self::DEFAULT_URL,
-    ) {
-    }
+    ) {}
 }

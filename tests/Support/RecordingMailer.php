@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
-use Throwable;
 
 /**
  * The real MailerInterface contract, without a network: the application
@@ -20,8 +20,12 @@ final class RecordingMailer implements MailerInterface
      */
     private array $messages = [];
 
-    public ?Throwable $failure = null;
+    public ?TransportExceptionInterface $failure = null;
 
+    /**
+     * @throws TransportExceptionInterface
+     */
+    #[\Override]
     public function send(RawMessage $message, ?Envelope $envelope = null): void
     {
         if ($this->failure !== null) {

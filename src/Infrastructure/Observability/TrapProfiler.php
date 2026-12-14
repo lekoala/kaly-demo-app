@@ -28,6 +28,7 @@ final readonly class TrapProfiler implements Profiler
      * @param non-empty-string $name
      * @param array<non-empty-string, string> $tags
      */
+    #[\Override]
     public function profile(string $name, array $tags, callable $callback): mixed
     {
         $clock = $this->clock === 'cpu' ? Clock::Cpu : Clock::Wall;

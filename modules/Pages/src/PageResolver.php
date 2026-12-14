@@ -22,9 +22,12 @@ final readonly class PageResolver implements ResolverInterface
 {
     public function __construct(
         private PageRepository $pages,
-    ) {
-    }
+    ) {}
 
+    /**
+     * @throws MethodNotAllowedException
+     */
+    #[\Override]
     public function resolve(RouteRequest $request): ?Route
     {
         // Custom resolvers receive raw path segments; decoding is explicit,
@@ -36,16 +39,9 @@ final readonly class PageResolver implements ResolverInterface
         }
 
         if (!in_array($request->method(), ['GET', 'HEAD'], true)) {
-            throw new MethodNotAllowedException(
-                ['GET', 'HEAD'],
-                "CMS page '{$page->path}' is read only",
-            );
+            throw new MethodNotAllowedException(['GET', 'HEAD'], "CMS page '{$page->path}' is read only");
         }
 
-        return $request->route(
-            PageController::class,
-            'show',
-            bindings: ['page' => $page],
-        );
+        return $request->route(PageController::class, 'show', bindings: ['page' => $page]);
     }
 }

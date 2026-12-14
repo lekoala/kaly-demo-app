@@ -17,6 +17,7 @@ final class FakeNetworkException extends RuntimeException implements NetworkExce
         parent::__construct($message);
     }
 
+    #[\Override]
     public function getRequest(): RequestInterface
     {
         return $this->request;

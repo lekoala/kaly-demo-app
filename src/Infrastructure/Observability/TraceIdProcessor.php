@@ -17,6 +17,7 @@ final readonly class TraceIdProcessor implements ProcessorInterface
         private Tracer $tracer,
     ) {}
 
+    #[\Override]
     public function __invoke(LogRecord $record): LogRecord
     {
         $traceId = $this->tracer->traceId();

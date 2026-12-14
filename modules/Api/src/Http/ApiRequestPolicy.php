@@ -31,8 +31,9 @@ final readonly class ApiRequestPolicy implements MiddlewareInterface
     /**
      * @var list<string>
      */
-    private const WRITE_METHODS = ['POST', 'PUT', 'PATCH'];
+    private const array WRITE_METHODS = ['POST', 'PUT', 'PATCH'];
 
+    #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if (!$this->owns($request)) {

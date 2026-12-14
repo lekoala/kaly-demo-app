@@ -21,6 +21,7 @@ final readonly class ContactInput implements RequestInput, ValidatableInput
         public ?string $phone = null,
     ) {}
 
+    #[\Override]
     public function validate(Validator $validator): void
     {
         $validator

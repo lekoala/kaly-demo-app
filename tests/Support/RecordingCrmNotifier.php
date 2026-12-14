@@ -16,6 +16,7 @@ final class RecordingCrmNotifier implements CrmNotifier
 
     public CrmResult $result = CrmResult::Accepted;
 
+    #[\Override]
     public function notify(string $correlationId, string $email, ?string $phone): CrmResult
     {
         $this->events[] = [

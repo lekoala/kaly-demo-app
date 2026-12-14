@@ -10,8 +10,7 @@ final readonly class DbalUnitOfWork implements UnitOfWork
 {
     public function __construct(
         private Connection $connection,
-    ) {
-    }
+    ) {}
 
     /**
      * @template T
@@ -20,6 +19,7 @@ final readonly class DbalUnitOfWork implements UnitOfWork
      *
      * @return T
      */
+    #[\Override]
     public function transactionally(callable $operation): mixed
     {
         return $this->connection->transactional(static fn(): mixed => $operation());
