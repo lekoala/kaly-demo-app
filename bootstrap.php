@@ -193,7 +193,10 @@ $app->configure(static function (Definitions $di) use ($app): void {
         Env::getString('CRM_ENDPOINT', '') === '' ? NullCrmNotifier::class : HttpCrmNotifier::class,
     );
 
-    $di->instance(ViewEngine::class, new ViewEngine(__DIR__ . '/templates'));
+    $di->instance(
+        ViewEngine::class,
+        (new ViewEngine(__DIR__ . '/templates'))->addPath('app', __DIR__ . '/templates'),
+    );
     $di->bind(RendererInterface::class, KalyTplRenderer::class);
 
     // Form presentation is an environment decision: Actual CSS is a theme and
