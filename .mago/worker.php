@@ -8,7 +8,7 @@ $architecture = false;
 if (in_array('--architecture', $argv, true)) {
     $architecture = new Kaly\Mago\Architecture\ArchitecturePolicy(
         sourceCategories: [
-            'test-support' => ['tests/Support/'],
+            'test-support' => ['tests/Support/', 'vendor/lekoala/kaly/src/Test/'],
             'test' => ['tests/'],
             'production' => ['src/', 'modules/', 'migrations/', 'bin/', 'public/'],
         ],
