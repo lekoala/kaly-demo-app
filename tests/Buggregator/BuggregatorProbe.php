@@ -227,7 +227,7 @@ final readonly class BuggregatorProbe
      */
     public function csrfToken(): string
     {
-        $body = (string) $this->client->request('GET', '/docs/contact')->response()->getBody();
+        $body = (string) $this->client->request('GET', '/docs/contact')->response->getBody();
         $matches = [];
         if (preg_match('/name="_csrf"[^>]*value="([^"]*)"/', $body, $matches) !== 1) {
             throw new RuntimeException('The contact form has no CSRF token.');

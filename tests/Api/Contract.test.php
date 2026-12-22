@@ -76,7 +76,7 @@ return [
     ): void {
         /** @var array{body?: string, headers?: array<string, string>, json?: mixed, form?: array<string, mixed>} $options */
         $request = $witness->client->createRequest($method, $path, $options);
-        $response = $witness->client->send($request)->response();
+        $response = $witness->client->send($request)->response;
 
         expectResponse($response, "{$method} {$path}")->toHaveStatus($status);
         check('the response matches the OpenAPI contract', static function () use (
@@ -220,7 +220,7 @@ return [
     }),
 
     test('the served contract is the versioned file', function (Witness $witness): void {
-        $response = $witness->client->get('/api/openapi.yaml')->response();
+        $response = $witness->client->get('/api/openapi.yaml')->response;
 
         expectResponse($response, 'contract response')
             ->toHaveStatus(200)
@@ -237,7 +237,7 @@ return [
         expect($spec->openapi)->toBe('3.1.0');
         expect($spec->paths)->toHaveCount(4);
 
-        $body = (string) $witness->client->get('/api/docs')->response()->getBody();
+        $body = (string) $witness->client->get('/api/docs')->response->getBody();
         foreach ($spec->paths as $documentedPath => $item) {
             expect($body)->toContain($documentedPath);
         }

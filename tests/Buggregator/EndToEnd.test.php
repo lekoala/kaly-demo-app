@@ -27,7 +27,7 @@ return [
                     'phone' => '+32 470 12 34 56',
                     'message' => 'A full observability scenario for the demo app.',
                 ],
-            ])->response();
+            ])->response;
 
             expectResponse($response, 'Buggregator contact submission')->toHaveStatus(303);
             expect($probe->runWorker())->toBe(1);
@@ -125,7 +125,7 @@ return [
     }),
 
     test('an HTTP failure is captured once by Sentry', function (BuggregatorProbe $probe): void {
-        $response = $probe->client->request('GET', '/docs/failure')->response();
+        $response = $probe->client->request('GET', '/docs/failure')->response;
         expectResponse($response, 'failure response')->toHaveStatus(500);
 
         $exceptions = $probe->waitForExceptions(static fn(array $exceptions): bool => $exceptions !== []);

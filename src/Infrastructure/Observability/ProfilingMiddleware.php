@@ -34,7 +34,7 @@ final readonly class ProfilingMiddleware implements MiddlewareInterface
 
         $context = HttpContext::tryFrom($request);
         if ($context !== null) {
-            $tags['request_id'] = $context->requestId();
+            $tags['request_id'] = $context->requestId;
         }
 
         return $this->profiler->profile(

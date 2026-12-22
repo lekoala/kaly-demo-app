@@ -55,8 +55,8 @@ final class ContactController extends AbstractController
 
         if (!$result->isValid()) {
             $state = FormState::from(
-                values: [...$result->values(), '_csrf' => $token],
-                errors: $this->formErrors->fromValidation($result->validation(), $this->ctx()->locale()),
+                values: [...$result->values, '_csrf' => $token],
+                errors: $this->formErrors->fromValidation($result->validation, $this->ctx()->locale),
             );
 
             return View::of(

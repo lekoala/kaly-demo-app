@@ -29,7 +29,7 @@ final readonly class SentryRequestMiddleware implements MiddlewareInterface
         $context = HttpContext::tryFrom($request);
         $attributes = ['environment' => $this->environment];
         if ($context !== null) {
-            $attributes['request_id'] = $context->requestId();
+            $attributes['request_id'] = $context->requestId;
         }
 
         return $this->tracer->transaction(
