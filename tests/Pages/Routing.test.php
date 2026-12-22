@@ -13,13 +13,13 @@ use function Kaly\Tests\test;
 
 return [
     test('cms pages come from the database', function (Witness $witness): void {
-        $home = $witness->client->request('GET', '/')->response();
+        $home = $witness->client->request('GET', '/')->response;
         expectResponse($home, 'home page')
             ->toHaveStatus(200)
             ->toHaveBodyContaining('Field notes')
             ->toHaveBodyContaining('field-notes/hello');
 
-        $about = $witness->client->request('GET', '/about')->response();
+        $about = $witness->client->request('GET', '/about')->response;
         expectResponse($about, 'about page')->toHaveStatus(200)->toHaveBodyContaining('About this demo app');
     }),
 
@@ -31,7 +31,7 @@ return [
         expect($urls->forPath('field-notes/hello'))->toBe('/field-notes/hello');
         expect($urls->forPath('field-notes/café'))->toBe('/field-notes/caf%C3%A9');
 
-        $response = $witness->client->request('GET', '/field-notes/caf%C3%A9')->response();
+        $response = $witness->client->request('GET', '/field-notes/caf%C3%A9')->response;
         expectResponse($response, 'encoded cms page')->toHaveStatus(200)->toHaveBodyContaining('A page with an accent');
 
         // The index links to the CMS page with the generator, not with a
@@ -50,7 +50,7 @@ return [
     }),
 
     test('cms pages are read only', function (Witness $witness): void {
-        $response = $witness->client->request('POST', '/about')->response();
+        $response = $witness->client->request('POST', '/about')->response;
 
         expect($response->getStatusCode())->toBe(405);
         expect($response->getHeaderLine('Allow'))->toContain('GET');

@@ -69,8 +69,8 @@ final readonly class Witness
             $di->rebind(SmsSender::class, $sms);
             $di->rebind(CrmNotifier::class, $crm);
         });
-        $app->middleware()->routed($probe);
-        $app->middleware()->routed($requests);
+        $app->middleware->routed($probe);
+        $app->middleware->routed($requests);
 
         $app->boot();
         $connection = $app->container()->get(Connection::class);
@@ -85,7 +85,7 @@ final readonly class Witness
 
     public function body(string $path, string $method = 'GET'): string
     {
-        return (string) $this->client->request($method, $path)->response()->getBody();
+        return (string) $this->client->request($method, $path)->response->getBody();
     }
 
     /**

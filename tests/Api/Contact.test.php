@@ -27,7 +27,7 @@ return [
     test('a valid json submission is accepted and queued', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'json' => apiContactPayload(),
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'contact response')
             ->toHaveStatus(202)
@@ -48,7 +48,7 @@ return [
     test('the worker delivers the api acknowledgement', function (Witness $witness): void {
         $witness->client->request('POST', '/api/v1/contact', [
             'json' => apiContactPayload(),
-        ])->response();
+        ]);
 
         expect($witness->runWorker())->toBe(1);
         expect($witness->mailer->count())->toBe(1);
@@ -59,7 +59,7 @@ return [
         $payload = apiContactPayload();
         unset($payload['name']);
 
-        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response;
 
         expectResponse($response, 'mapping response')
             ->toHaveStatus(400)
@@ -76,7 +76,7 @@ return [
         $payload = apiContactPayload();
         $payload['email'] = 'not-an-email';
 
-        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response;
 
         expectResponse($response, 'validation response')
             ->toHaveStatus(422)
@@ -94,7 +94,7 @@ return [
         $payload = apiContactPayload();
         $payload['phone'] = '';
 
-        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response;
 
         expectResponse($response, 'empty phone response')
             ->toHaveStatus(422)
@@ -113,7 +113,7 @@ return [
         $payload = apiContactPayload();
         $payload['message'] = 'short';
 
-        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response;
 
         expectResponse($response, 'short message response')
             ->toHaveStatus(422)
@@ -128,7 +128,7 @@ return [
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'body' => '{"name":',
             'headers' => ['Content-Type' => 'application/json'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'malformed json response')
             ->toHaveStatus(400)
@@ -142,7 +142,7 @@ return [
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'body' => '',
             'headers' => ['Content-Type' => 'application/json'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'empty body response')
             ->toHaveStatus(400)
@@ -152,7 +152,7 @@ return [
     test('an array body is refused by the object policy', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'json' => [apiContactPayload()],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'array body response')
             ->toHaveStatus(400)
@@ -166,7 +166,7 @@ return [
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'body' => '"hello"',
             'headers' => ['Content-Type' => 'application/json'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'scalar body response')
             ->toHaveStatus(400)
@@ -176,7 +176,7 @@ return [
     test('a form body is refused with 415', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'form' => apiContactPayload(),
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'form body response')
             ->toHaveStatus(415)
@@ -188,7 +188,7 @@ return [
         $response = $witness->client->request('POST', '/api/v1/contact', [
             'json' => apiContactPayload(),
             'query' => ['name' => 'From the URL'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'query response')
             ->toHaveStatus(400)
@@ -202,7 +202,7 @@ return [
         $payload = apiContactPayload();
         $payload['name'] = 123;
 
-        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response();
+        $response = $witness->client->request('POST', '/api/v1/contact', ['json' => $payload])->response;
 
         expectResponse($response, 'numeric name response')
             ->toHaveStatus(202)

@@ -683,12 +683,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly.git",
-                "reference": "2453515e279ce4d33a71b355f230f6e9569c07c9"
+                "reference": "984ac316716f4ac7dd5ecf9b31bfa2322f157e42"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly/zipball/2453515e279ce4d33a71b355f230f6e9569c07c9",
-                "reference": "2453515e279ce4d33a71b355f230f6e9569c07c9",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/984ac316716f4ac7dd5ecf9b31bfa2322f157e42",
+                "reference": "984ac316716f4ac7dd5ecf9b31bfa2322f157e42",
                 "shasum": ""
             },
             "require": {
@@ -696,15 +696,14 @@
                 "ext-mbstring": "*",
                 "lekoala/kaly-contracts": "^1.2",
                 "lekoala/kaly-di": "^0.8",
-                "php": "^8.3",
+                "php": "^8.4",
                 "psr/clock": "^1.0",
                 "psr/container": "^1.1.2|^2.0.2",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
                 "psr/http-server-middleware": "^1.0",
-                "psr/log": "^1.0 || ^2.0 || ^3.0",
-                "symfony/polyfill-php84": "^1.30"
+                "psr/log": "^1.0 || ^2.0 || ^3.0"
             },
             "conflict": {
                 "latte/latte": "<3.1",
@@ -717,11 +716,12 @@
                 "latte/latte": "^3.1",
                 "lekoala/kaly-mago": "^0.4",
                 "lekoala/kaly-tpl": "^0.8",
-                "nyholm/psr7": "^1.8",
+                "nyholm/psr7": "^1.8.2",
                 "nyholm/psr7-server": "^1.1",
                 "phpstan/phpstan": "^2.3",
                 "phpunit/phpunit": "^12",
                 "symfony/translation": "^7.1",
+                "symfony/translation-contracts": "^2.5.3 || ^3.5",
                 "symfony/var-dumper": "^7.1",
                 "twig/twig": "^3.0"
             },
@@ -777,8 +777,8 @@
                 "issues": "https://github.com/lekoala/kaly/issues",
                 "source": "https://github.com/lekoala/kaly/tree/master"
             },
-            "time": "2026-12-18T07:45:16+00:00",
-            "published-time": "2026-12-18T07:45:20+00:00"
+            "time": "2026-12-21T22:00:46+00:00",
+            "published-time": "2026-12-21T22:00:51+00:00"
         },
         {
             "name": "lekoala/kaly-contracts",
@@ -3412,87 +3412,6 @@
                 }
             ],
             "time": "2026-09-25T15:50:05+00:00"
-        },
-        {
-            "name": "symfony/polyfill-php84",
-            "version": "v1.43.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/polyfill-php84.git",
-                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015",
-                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.2"
-            },
-            "type": "library",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/polyfill",
-                    "name": "symfony/polyfill"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "bootstrap.php"
-                ],
-                "psr-4": {
-                    "Symfony\\Polyfill\\Php84\\": ""
-                },
-                "classmap": [
-                    "Resources/stubs"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Symfony polyfill backporting some PHP 8.4+ features to lower PHP versions",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "compatibility",
-                "polyfill",
-                "portable",
-                "shim"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/polyfill-php84/tree/v1.43.0"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-09-23T22:01:09+00:00",
-            "published-time": "2026-09-30T10:23:33+00:00"
         },
         {
             "name": "symfony/polyfill-php85",

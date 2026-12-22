@@ -37,7 +37,7 @@ final readonly class FormErrors
                 field: $violation->field,
                 code: $violation->code,
             ),
-            $result->violations(),
+            $result->violations,
         );
     }
 }

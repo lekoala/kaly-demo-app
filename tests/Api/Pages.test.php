@@ -11,7 +11,7 @@ use function Kaly\Tests\test;
 
 return [
     test('a published page is exposed as json', function (Witness $witness): void {
-        $response = $witness->client->get('/api/v1/pages/about')->response();
+        $response = $witness->client->get('/api/v1/pages/about')->response;
 
         expectResponse($response, 'page response')->toHaveStatus(200)->toHaveHeader('Content-Type', 'application/json');
 
@@ -24,7 +24,7 @@ return [
     }),
 
     test('an unknown page is a problem without an accept header', function (Witness $witness): void {
-        $response = $witness->client->get('/api/v1/pages/does-not-exist')->response();
+        $response = $witness->client->get('/api/v1/pages/does-not-exist')->response;
 
         expectResponse($response, 'missing page response')
             ->toHaveStatus(404)
@@ -43,7 +43,7 @@ return [
     test('a read route answers 405 before any body policy', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/api/v1/pages/about', [
             'form' => ['name' => 'Not JSON'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'method response')
             ->toHaveStatus(405)
@@ -54,7 +54,7 @@ return [
     test('an unknown api url answers 404 before any body policy', function (Witness $witness): void {
         $response = $witness->client->request('POST', '/api/v1/nope', [
             'form' => ['name' => 'Not JSON'],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'unknown api response')
             ->toHaveStatus(404)
@@ -62,7 +62,7 @@ return [
     }),
 
     test('a nested cms path is not a v1 slug', function (Witness $witness): void {
-        $response = $witness->client->get('/api/v1/pages/field-notes/hello')->response();
+        $response = $witness->client->get('/api/v1/pages/field-notes/hello')->response;
 
         expectResponse($response, 'nested path response')
             ->toHaveStatus(404)
@@ -70,7 +70,7 @@ return [
     }),
 
     test('an unversioned api path is not exposed', function (Witness $witness): void {
-        $response = $witness->client->get('/api/v2/pages/about')->response();
+        $response = $witness->client->get('/api/v2/pages/about')->response;
 
         expectResponse($response, 'v2 response')
             ->toHaveStatus(404)

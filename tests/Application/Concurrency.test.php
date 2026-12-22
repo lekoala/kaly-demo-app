@@ -55,7 +55,7 @@ return [
         expect($beforeA)->notToBe(0);
 
         // One booted application, no leaked request state.
-        expect($witness->client->request('GET', '/docs')->response()->getStatusCode())->toBe(200);
-        expect($witness->client->request('GET', '/help')->response()->getStatusCode())->toBe(200);
+        expect($witness->client->request('GET', '/docs')->response->getStatusCode())->toBe(200);
+        expect($witness->client->request('GET', '/help')->response->getStatusCode())->toBe(200);
     }),
 ];

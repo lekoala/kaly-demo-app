@@ -77,7 +77,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
     // API errors follow the API policy, not the client's Accept header. The
     // middleware only rewrites the header and delegates, so the runner can
     // rebind the request on the context before any routed parser throws.
-    $app->middleware()->incoming(new ApiErrorPolicy());
+    $app->middleware->incoming(new ApiErrorPolicy());
 
     // Observability is opt-in: without the corresponding environment values,
     // the application keeps a null logger, a no-op tracer and no profiler.
@@ -108,7 +108,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
     $di->rebind(App::DEBUG_LOGGER, $logger);
 
     if ($sentryDsn !== '') {
-        $app->middleware()->incoming(new SentryRequestMiddleware($tracer, $environment));
+        $app->middleware->incoming(new SentryRequestMiddleware($tracer, $environment));
         $app->onError(static function (\Throwable $exception): void {
             \Sentry\captureException($exception);
         });
@@ -126,7 +126,7 @@ $app->configure(static function (Definitions $di) use ($app): void {
     );
     $di->instance(Profiler::class, $profiler);
     if ($profilerEndpoint !== '') {
-        $app->middleware()->incoming(new ProfilingMiddleware($profiler, $tracer, $environment));
+        $app->middleware->incoming(new ProfilingMiddleware($profiler, $tracer, $environment));
     }
 
     // Scalar configuration follows the constructor names. The convention is

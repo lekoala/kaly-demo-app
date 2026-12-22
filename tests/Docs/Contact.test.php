@@ -26,7 +26,7 @@ return [
                 'email' => 'ada@example.test',
                 'message' => 'I would like to know more about this demo app.',
             ],
-        ])->response();
+        ])->response;
 
         expectResponse($response, 'contact submission')->toHaveStatus(303)->toHaveLocation('/docs/contact/sent');
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(1);
@@ -46,7 +46,7 @@ return [
                 'email' => 'ada@example.test',
                 'message' => 'Please acknowledge this message.',
             ],
-        ])->response();
+        ]);
 
         expect($witness->mailer->count())->toBe(0);
         expect($witness->runWorker())->toBe(1);
@@ -62,8 +62,8 @@ return [
         expect($witness->connection->fetchOne('SELECT status FROM kaly_tasks'))->toBe('done');
 
         // The same booted application keeps serving after the worker cycle.
-        expect($witness->client->request('GET', '/docs/contact/sent')->response()->getStatusCode())->toBe(200);
-        expect($witness->client->request('GET', '/docs')->response()->getStatusCode())->toBe(200);
+        expect($witness->client->request('GET', '/docs/contact/sent')->response->getStatusCode())->toBe(200);
+        expect($witness->client->request('GET', '/docs')->response->getStatusCode())->toBe(200);
     }),
 
     test('invalid input is rejected before anything is stored', function (Witness $witness): void {
@@ -74,7 +74,7 @@ return [
                 'email' => 'not-an-email',
                 'message' => 'This message is long enough.',
             ],
-        ])->response();
+        ])->response;
 
         expect($response->getStatusCode())->toBe(422);
         expect((int) $witness->connection->fetchOne('SELECT COUNT(*) FROM contact_messages'))->toBe(0);
@@ -89,7 +89,7 @@ return [
                 'email' => 'ada@example.test',
                 'message' => 'A first delivery attempt will fail.',
             ],
-        ])->response();
+        ]);
 
         $witness->mailer->failure = new Symfony\Component\Mailer\Exception\TransportException('The mail transport is down');
         expect($witness->runWorker())->toBe(1);
@@ -118,7 +118,7 @@ return [
                 'phone' => '+32 470 12 34 56',
                 'message' => 'Please acknowledge this message by SMS too.',
             ],
-        ])->response();
+        ]);
 
         expect($witness->runWorker())->toBe(1);
 
@@ -142,7 +142,7 @@ return [
                 'email' => 'ada@example.test',
                 'message' => 'The CRM is temporarily unavailable.',
             ],
-        ])->response();
+        ]);
 
         expect($witness->runWorker())->toBe(1);
 
@@ -169,7 +169,7 @@ return [
                 'email' => 'ada@example.test',
                 'message' => 'The CRM refuses this contact.',
             ],
-        ])->response();
+        ]);
 
         expect($witness->runWorker())->toBe(1);
 

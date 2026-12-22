@@ -23,7 +23,7 @@ return [
                     'message' => 'This message is long enough.',
                 ],
             ])
-            ->response();
+            ->response;
 
         expectResponse($response, 'invalid contact form')->toHaveStatus(422);
         $crawler = new Crawler((string) $response->getBody());
@@ -51,7 +51,7 @@ return [
                     'message' => 'short',
                 ],
             ])
-            ->response();
+            ->response;
 
         expectResponse($response, 'short contact form')->toHaveStatus(422);
         $crawler = new Crawler((string) $response->getBody());
@@ -74,7 +74,7 @@ return [
                     'message' => 'This message is long enough.',
                 ],
             ])
-            ->response();
+            ->response;
 
         expectResponse($response, 'mapping error')->toHaveStatus(400);
         $crawler = new Crawler((string) $response->getBody());
@@ -97,7 +97,7 @@ return [
                     'message' => '<b>A sufficiently long message.</b>',
                 ],
             ])
-            ->response();
+            ->response;
 
         expectResponse($response, 'escaped contact form')->toHaveStatus(422);
         $html = (string) $response->getBody();
@@ -122,7 +122,7 @@ return [
                     'message' => 'This message is long enough.',
                 ],
             ])
-            ->response();
+            ->response;
         expectResponse($missing, 'missing CSRF token')->toHaveStatus(403);
 
         $invalid = $witness
@@ -135,7 +135,7 @@ return [
                     'message' => 'This message is long enough.',
                 ],
             ])
-            ->response();
+            ->response;
         expectResponse($invalid, 'invalid CSRF token')->toHaveStatus(403);
 
         $valid = $witness
@@ -148,7 +148,7 @@ return [
                     'message' => 'This message is long enough.',
                 ],
             ])
-            ->response();
+            ->response;
         expectResponse($valid, 'valid CSRF token')->toHaveStatus(303);
     }),
 ];
